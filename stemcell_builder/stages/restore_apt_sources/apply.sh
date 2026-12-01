@@ -8,10 +8,19 @@ source $base_dir/lib/prelude_apply.bash
 mount --bind /sys "$chroot/sys"
 add_on_exit "umount $chroot/sys"
 
+# Same mirror choice as base_apt: arm64 is only on the ports mirror.
+if [ "$(stemcell_target_arch)" == "arm64" ]; then
+  apt_archive_mirror="http://ports.ubuntu.com/ubuntu-ports"
+  apt_security_mirror="http://ports.ubuntu.com/ubuntu-ports"
+else
+  apt_archive_mirror="http://archive.ubuntu.com/ubuntu"
+  apt_security_mirror="http://security.ubuntu.com/ubuntu"
+fi
+
 cat > "$chroot/etc/apt/sources.list" <<EOS
-deb http://archive.ubuntu.com/ubuntu $DISTRIB_CODENAME main universe multiverse
-deb http://archive.ubuntu.com/ubuntu $DISTRIB_CODENAME-updates main universe multiverse
-deb http://security.ubuntu.com/ubuntu $DISTRIB_CODENAME-security main universe multiverse
+deb ${apt_archive_mirror} $DISTRIB_CODENAME main universe multiverse
+deb ${apt_archive_mirror} $DISTRIB_CODENAME-updates main universe multiverse
+deb ${apt_security_mirror} $DISTRIB_CODENAME-security main universe multiverse
 EOS
 
 # Every file in /var/lib/apt/lists is named for the build-time snapshot mirror
