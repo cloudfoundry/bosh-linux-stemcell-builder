@@ -386,9 +386,26 @@ describe "Ubuntu 24.04 stemcell image", stemcell_image: true do
     end
   end
 
+  # [a-z]+ is the release codename, so these merge forward unchanged.
+  describe "apt sources restored by restore_apt_sources" do
+    describe file("/etc/apt/sources.list"), exclude_on_arm64: true do
+      its(:content) { should match(%r{^deb http://archive\.ubuntu\.com/ubuntu [a-z]+ main universe multiverse$}) }
+      its(:content) { should match(%r{^deb http://archive\.ubuntu\.com/ubuntu [a-z]+-updates main universe multiverse$}) }
+      its(:content) { should match(%r{^deb http://security\.ubuntu\.com/ubuntu [a-z]+-security main universe multiverse$}) }
+      its(:content) { should_not include("ports.ubuntu.com") }
+    end
+
+    describe file("/etc/apt/sources.list"), exclude_on_amd64: true do
+      its(:content) { should match(%r{^deb http://ports\.ubuntu\.com/ubuntu-ports [a-z]+ main universe multiverse$}) }
+      its(:content) { should match(%r{^deb http://ports\.ubuntu\.com/ubuntu-ports [a-z]+-updates main universe multiverse$}) }
+      its(:content) { should match(%r{^deb http://ports\.ubuntu\.com/ubuntu-ports [a-z]+-security main universe multiverse$}) }
+      its(:content) { should_not match(/(archive|security)\.ubuntu\.com/) }
+    end
+  end
+
   describe "apt state is not shipped in the stemcell" do
     # restore_apt_sources rewrites sources.list from the build-time snapshot
-    # mirror back to archive.ubuntu.com, which leaves every fetched list keyed
+    # mirror back to the public mirror, which leaves every fetched list keyed
     # to a source the image no longer references. Apt discards and refetches
     # them on the first `apt-get update`, so the stage purges them.
 
