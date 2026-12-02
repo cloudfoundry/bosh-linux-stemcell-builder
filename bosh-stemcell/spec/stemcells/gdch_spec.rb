@@ -59,6 +59,22 @@ describe "GDC Stemcell", stemcell_image: true do
     end
   end
 
+  context "installed by system_gdch_rsyslog" do
+    describe file("/etc/systemd/system/rsyslog.service.d/10-gdch-boot-ordering.conf") do
+      it { should be_file }
+      its(:content) { should match(/^DefaultDependencies=no$/) }
+      its(:content) { should match(/^Requires=sysinit\.target$/) }
+      its(:content) { should match(/^After=sysinit\.target basic\.target$/) }
+      its(:content) { should match(/^Conflicts=shutdown\.target$/) }
+      its(:content) { should match(/^Before=shutdown\.target$/) }
+    end
+
+    # The /var/log mount wait from the rsyslog_config stage must stay in place.
+    describe file("/etc/systemd/system/rsyslog.service.d/00-override.conf") do
+      its(:content) { should match(/^ExecStartPre=\/usr\/local\/bin\/wait_for_var_log_to_be_mounted/) }
+    end
+  end
+
   context "installed by system_gdch_ntp" do
     describe file("/etc/chrony/chrony.conf") do
       it { should be_file }

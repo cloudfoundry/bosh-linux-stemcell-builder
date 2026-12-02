@@ -218,6 +218,7 @@ module Bosh::Stemcell
         :bosh_gdch_audit_ubuntu,
         :system_network,
         :system_gdch_ntp,
+        :system_gdch_rsyslog,
         :system_parameters,
         :bosh_clean,
         :bosh_harden,
