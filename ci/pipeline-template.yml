@@ -1078,7 +1078,7 @@ jobs:
             file: bosh-cpi-src/ci/tasks/ensure-terminated.yml
             image: bosh-integration-registry-image
             input_mapping:
-              bosh-aws-cpi-release: bosh-cpi-src
+              bosh-aws-cpi-release-ci: bosh-cpi-src
             params:
               AWS_PAGER:
               AWS_ACCESS_KEY_ID: ((aws_publish_us_access_key))
