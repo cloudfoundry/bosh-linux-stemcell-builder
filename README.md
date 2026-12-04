@@ -156,7 +156,7 @@ bundle install; \
 STEMCELL_IMAGE=/mnt/stemcells/vsphere/esxi/ubuntu/work/work/vsphere-esxi-ubuntu.raw \
 STEMCELL_WORKDIR=/mnt/stemcells/vsphere/esxi/ubuntu/work/work/chroot \
 OS_NAME=ubuntu \
-bundle exec rspec -fd --tag ~exclude_on_vsphere \
+bundle exec rspec -fd --tag ~exclude_on_vsphere --tag ~exclude_on_amd64 \
 spec/os_image/ubuntu_spec.rb \
 spec/stemcells/ubuntu_spec.rb \
 spec/stemcells/go_agent_spec.rb \
