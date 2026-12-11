@@ -1,22 +1,22 @@
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
   <file name="ubuntu-noble.tgz">
-    <hash type="sha-512">58add7209ba14f7af8d211b1686724b9a6fb5fa65d77c74e5560d50461d15f212984e6a93dc36a5e98a61be90dd552517675640e78cec0e61ec9d1b8bad72225</hash>
-    <hash type="sha-256">bdfccfbc414b67caefccff89322caf526f6b5a77dcb8dd4a7d409f1e64db1e90</hash>
-    <hash type="sha-1">dc2d3d0bfca8645c300fc78c5acab7cf82274741</hash>
-    <hash type="md5">3715409e085271234526a82609b92652</hash>
-    <size>385084023</size>
+    <hash type="sha-512">4ba61b8649530dc1b4b18ec81bca227a5e74892d4ecd6ee704392777ed47f52a94f7775aa2aa9c49d51f9bf1b4547b7ae09c517dc65913ee5ea399beba973213</hash>
+    <hash type="sha-256">48d00ec9bbc28c9cce6bcc26c0475747844155ab06569d4a673524a010f54cfa</hash>
+    <hash type="sha-1">285b0879916fbdb4ee964a68a52b4e53b7b94324</hash>
+    <hash type="md5">755cddf9e3c8a3e2b1294e982aa7f3f2</hash>
+    <size>385284578</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-noble/ubuntu-noble.tgz</url>
-    <version>441.0.0</version>
+    <version>442.0.0</version>
   </file>
   <file name="usn-log.json">
-    <hash type="sha-512">ffde856305fa523be8353fdd5a510ed3aad1d5bd16da89241042eb88dd9e13b88e2a62496d73c5f006fbd2774ec373b698deb67a3ab36c5e1047758af8243bed</hash>
-    <hash type="sha-256">d3ba96d66d57aeb8d6af30b0a1378ef15bd19c1f42b33923fcfa890a805af31a</hash>
-    <hash type="sha-1">3bce41264b0b95b07740efefe2654cab9c78d2df</hash>
-    <hash type="md5">cb1e142b73c7b412c85eabd282285086</hash>
-    <size>429243</size>
+    <hash type="sha-512">99d82e88f7f8bff1575d38d56fb9dac68928dbaf311d2c5bcce124bdf35bfc019d32da2131b12574f40555f0cca23609031c98bd2080b46c8b94c75ff51dbf08</hash>
+    <hash type="sha-256">850e7ba62940da4e942dd544315e60df1569e1464ea781dbc2cf0bbabd68814d</hash>
+    <hash type="sha-1">bead6ee3664ac5f49cc913c3abc73807d063e6c6</hash>
+    <hash type="md5">352303935c136e03b155e470a4159234</hash>
+    <size>433263</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-noble/usn-log.json</url>
-    <version>441.0.0</version>
+    <version>442.0.0</version>
   </file>
   <generator>metalink-repository-resource/0.0.0</generator>
-  <published>2026-12-11T20:23:54.329715348Z</published>
+  <published>2026-12-11T21:33:21.542474486Z</published>
 </metalink>
