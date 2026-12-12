@@ -271,6 +271,16 @@ describe "Ubuntu 24.04 stemcell image", stemcell_image: true do
     describe service("bosh-agent") do
       it { should be_enabled }
     end
+
+    describe "firstboot.service" do
+      subject(:ordered_before) do
+        file("/etc/systemd/system/firstboot.service").content.scan(/^Before=(.+)$/).flatten.flat_map(&:split)
+      end
+
+      it "finishes before the agent starts, so the agent's /tmp mount cannot interrupt it" do
+        expect(ordered_before).to include("bosh-agent.service")
+      end
+    end
   end
 
   context "installed by bosh_alicloud_agent_settings", {
