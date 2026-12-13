@@ -268,13 +268,13 @@ jobs:
   plan:
     - get: daily
       trigger: true
-    - get: ubuntu_base
+    - get: ubuntu_base_arm64
     - get: os-image-stemcell-builder-dockerfile
       trigger: true
     - get: bosh-stemcells-ci
     - task: build-docker-args
       file: bosh-stemcells-ci/ci/tasks/build-docker-args.yml
-      image: ubuntu_base
+      image: ubuntu_base_arm64
       tags: [ arm64 ]
     - task: build-image
       privileged: true
@@ -285,6 +285,8 @@ jobs:
           type: registry-image
           source:
             repository: concourse/oci-build-task
+            platform:
+              architecture: arm64
         inputs:
         - name: os-image-stemcell-builder-dockerfile
         - name: docker-build-args
@@ -2126,6 +2128,16 @@ resources:
   source:
     repository: ubuntu
     tag: (@= data.values.stemcell_details.os_short_name @)
+    username: ((dockerhub_username))
+    password: ((dockerhub_password))
+
+- name: ubuntu_base_arm64
+  type: registry-image
+  source:
+    repository: ubuntu
+    tag: (@= data.values.stemcell_details.os_short_name @)
+    platform:
+      architecture: arm64
     username: ((dockerhub_username))
     password: ((dockerhub_password))
 
