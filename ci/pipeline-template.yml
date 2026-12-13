@@ -258,6 +258,7 @@ jobs:
     - get: daily
       trigger: true
     - get: ubuntu_base
+      tags: [ arm64 ]
     - get: os-image-stemcell-builder-dockerfile
       trigger: true
     - get: bosh-stemcells-ci
