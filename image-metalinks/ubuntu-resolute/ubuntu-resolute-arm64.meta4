@@ -1,22 +1,22 @@
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
   <file name="ubuntu-resolute.tgz">
-    <hash type="sha-512">043adba870c1ecf39dd9c92423d7332a85dc695d4e96790b32669b4ecf5e7d6ba708eaad1601dcfb88ccedab609408b39759568df69c6d00c9baeb5daa31ea23</hash>
-    <hash type="sha-256">c11658b788d6e20a345b04e6acd19c0be4fdc8db559d2cf5ae19f61290280aa7</hash>
-    <hash type="sha-1">f967b111c6d734281e0e824c5986c65646edf657</hash>
-    <hash type="md5">a251c615b378e6d441a06c401fa3c7ab</hash>
-    <size>406003021</size>
+    <hash type="sha-512">90dfdd1374d55501a1b8f46cb9e3f4a844545bc40f4136386f8b73fe08f50bba8eae37fe664555637ecfa4e6e93e76ce0c3f1e1a0734c18454ea41b606f36dd1</hash>
+    <hash type="sha-256">5e2423131ea6380f105fa91fcf1e0703ee9f3077ca9fbec9aee355a10345a174</hash>
+    <hash type="sha-1">8aba8bf659928909cea4ca9a3789406047cadff9</hash>
+    <hash type="md5">402845462569530603fc2675dd259f3c</hash>
+    <size>405994493</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-resolute-arm64/ubuntu-resolute.tgz</url>
-    <version>2.0.0</version>
+    <version>3.0.0</version>
   </file>
   <file name="usn-log.json">
-    <hash type="sha-512">4e99e41b42fcac05ec529e2332ca424039c52101c50f540f91efdb7ada266c305dedfb99ed82e6119e9dd213a9381a64d0caddc60a6a28b939a5d2919b1ad126</hash>
-    <hash type="sha-256">0a2768c05ecd69c539ed5cd84f9a36ce38910f281192350860761c14f2201805</hash>
-    <hash type="sha-1">47158d27b9051b9641da2766ac0edd6fb107ad14</hash>
-    <hash type="md5">9c932efb69c435e08224377e780c76af</hash>
-    <size>13148</size>
+    <hash type="sha-512">53b45529714343b0f14ef3aab3f359ab8a553f4a8c28da0043d14b37bbec08da64d6d2324c6d282bc3ecccdf8b80f9a3e23a9b73516dab8c5bb11685d66e302e</hash>
+    <hash type="sha-256">44ded9f7f0e96dd3e4a8d98af91e2e3e14b01c432ef9e52af5d6ef9765a8e037</hash>
+    <hash type="sha-1">7f52bf38e83a95aed90a4986515252547fffb0fa</hash>
+    <hash type="md5">14230bedac388b45407edbf6f486848f</hash>
+    <size>78535</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-resolute-arm64/usn-log.json</url>
-    <version>2.0.0</version>
+    <version>3.0.0</version>
   </file>
   <generator>metalink-repository-resource/0.0.0</generator>
-  <published>2026-12-14T07:12:48.918582693Z</published>
+  <published>2026-12-14T07:23:16.272034508Z</published>
 </metalink>
