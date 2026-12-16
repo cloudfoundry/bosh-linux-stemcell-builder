@@ -94,3 +94,14 @@ function is_x86_64() {
   fi
 }
 
+function stemcell_target_arch() {
+  local rootfs="${1:-${chroot:-}}"
+  local arch=""
+  if [ -n "$rootfs" ] && [ -x "$rootfs/usr/bin/dpkg" ]; then
+    arch="$(run_in_chroot "$rootfs" "dpkg --print-architecture" 2>/dev/null | tr -d '[:space:]')"
+  fi
+  if [ -z "$arch" ]; then
+    arch="${stemcell_arch:-amd64}"
+  fi
+  echo "$arch"
+}
