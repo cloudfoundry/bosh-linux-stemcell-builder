@@ -11,7 +11,6 @@ export short_name="jammy"
 git clone git@github.com:cloudfoundry/bosh-linux-stemcell-builder.git
 cd bosh-linux-stemcell-builder
 git checkout ubuntu-${short_name}
-mkdir -p tmp
 docker build \
    --platform linux/amd64 \
    --build-arg SYFT_VERSION=v1.42.3 \
