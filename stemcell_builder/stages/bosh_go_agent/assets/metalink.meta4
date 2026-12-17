@@ -1,58 +1,58 @@
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
-  <file name="bosh-agent-2.939.0-linux-amd64">
-    <hash type="sha-512">4b3efd7ba0dc7a6b11b36016c2f7a12087969f798c6dc3606b8b9a9dbd9a39e729e94458021b0cdd0f3a72acbf0b893bae983fdd69471879d4a27526c4d2a259</hash>
-    <hash type="sha-256">e330f328feb5c61db150dd01781ae6f06d0f3f6e261adeda556744627eed88a8</hash>
-    <hash type="sha-1">1103a431b9e241a231e4cdee25063efdf38fe20e</hash>
-    <hash type="md5">6269f7ba21faa0d5abc3d18036a91d08</hash>
-    <size>23645614</size>
-    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/bosh-agent-2.939.0-linux-amd64</url>
-    <version>2.939.0</version>
+  <file name="bosh-agent-2.940.0-linux-amd64">
+    <hash type="sha-512">1008e8cd6c6a0bbefb60fdc1d63dcd1085b53211e9db6dca5e95742ee143dbe8c5b06e7ea1e539f0f724d40aee98358b8ed9287934e025d212f6d5ff7d14a48a</hash>
+    <hash type="sha-256">9a489b6d551a90a15a139b9a83a53b4b3218ec4d61b1d7f2d31e200e4813b5b9</hash>
+    <hash type="sha-1">d0f11d14a0ac987f4f8e11353ed4aaf0d6263849</hash>
+    <hash type="md5">67e3a7f851bf1861d2e4555538c75596</hash>
+    <size>23646639</size>
+    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/bosh-agent-2.940.0-linux-amd64</url>
+    <version>2.940.0</version>
   </file>
-  <file name="bosh-agent-2.939.0-linux-arm64">
-    <hash type="sha-512">84129f16b42a8b2fb002db027accaba6084ef6a74d842c84405fd596b5983e1a7f81cf52502572116d0f6e49f74ca8289aad0ae52f8fa892fed6b659f90415d3</hash>
-    <hash type="sha-256">ce5d30f0d3f5a551d8d61dc2a43e6c1f0f089403cf4bd26cb0f68023c7f2df48</hash>
-    <hash type="sha-1">9cd1c839ffaf6e0d7e28c6af8bcbc0c0d57add81</hash>
-    <hash type="md5">74e5a823e6fbf756ea5441dd82212867</hash>
-    <size>21997035</size>
-    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/bosh-agent-2.939.0-linux-arm64</url>
-    <version>2.939.0</version>
+  <file name="bosh-agent-2.940.0-linux-arm64">
+    <hash type="sha-512">2c8a232a7dd310dd20cd883dc91c724080b5e87196a6661c5baae4f0965b5d580b06b5bf60d21da765e88afaa4c9b80dcf64330355803ee2c12eb7843bee9df4</hash>
+    <hash type="sha-256">a8d4f00d769f422eeda13cd074b71c83a9f6bb52efb8fdcbea5914a7faf285f6</hash>
+    <hash type="sha-1">1e7ff5d1af1f463960cd35152876a5679215095f</hash>
+    <hash type="md5">c7f3b1072f398eb14fadac30de3afded</hash>
+    <size>21997052</size>
+    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/bosh-agent-2.940.0-linux-arm64</url>
+    <version>2.940.0</version>
   </file>
-  <file name="bosh-agent-2.939.0-windows-amd64.exe">
-    <hash type="sha-512">7f8bbc38b79754133acfafc58668ddf75cd4178b8d024b004eda8bdff43a18f4e6f48baaad5afbdeb1b2c452ec4cbfb6fcfa1ea196411d2c585282f4797f8f16</hash>
-    <hash type="sha-256">150d95b74512a617fe0ba276697dd7d7411a9e0b805baac3a04c8895d7441076</hash>
-    <hash type="sha-1">d1f2bbf959df84869463b0143b440778f237a43e</hash>
-    <hash type="md5">cf4d713cceb84ce878a9295ddb7828ac</hash>
+  <file name="bosh-agent-2.940.0-windows-amd64.exe">
+    <hash type="sha-512">fc97166d10a03c48a050046e16eef526b70b8ef36392ef3e4a61fecd353d5f6e83a39bf93b3d48ae5dedeb2201fa1568088bcd8661a9b320b7a7d2bb4535a136</hash>
+    <hash type="sha-256">4c9379cb8bcf596b1cd1ead014e3c1886559f176ef5ead18bc249b8f1eac28c7</hash>
+    <hash type="sha-1">2d6fce0b95fb7911543f20201c0df622f65c0310</hash>
+    <hash type="md5">415a576670c5097d2a32133f095b7eaa</hash>
     <size>23460864</size>
-    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/bosh-agent-2.939.0-windows-amd64.exe</url>
-    <version>2.939.0</version>
+    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/bosh-agent-2.940.0-windows-amd64.exe</url>
+    <version>2.940.0</version>
   </file>
-  <file name="bosh-agent-pipe-2.939.0-windows-amd64.exe">
-    <hash type="sha-512">d359d4f5a8461632d2f72c78c545a5832af021cc77ff56e721f10c38e33d32fcca8c2fa569aa310bc255cf9dd8f9d9579c81b90148eb1326ebfa6626a6719609</hash>
-    <hash type="sha-256">e63110d43e31da7b8e998008290cf9b607f1dee24d32152867d7d5b319712346</hash>
-    <hash type="sha-1">35486f34b32c9008eb28368da7e2d11e845bdbd1</hash>
-    <hash type="md5">f929dc02494639081c9d875f3cb0c61d</hash>
+  <file name="bosh-agent-pipe-2.940.0-windows-amd64.exe">
+    <hash type="sha-512">8c936d8fe293aa7a472f6f4c0adad10c09e98091e7d948ab4bfc13f4288c9f8697916a84c05b987a68cee0b65bae1328b912cccd44519e3750baa0cc116bb198</hash>
+    <hash type="sha-256">7f2dec010939ee61269b63ef31306d14ebd6dff53726905011678c2f5fd03310</hash>
+    <hash type="sha-1">009acd9250250cb01e1df0a8ec1baa3672451cef</hash>
+    <hash type="md5">9d2d221f331bd87fafc2b60b2c394d62</hash>
     <size>10179584</size>
-    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/bosh-agent-pipe-2.939.0-windows-amd64.exe</url>
-    <version>2.939.0</version>
+    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/bosh-agent-pipe-2.940.0-windows-amd64.exe</url>
+    <version>2.940.0</version>
   </file>
-  <file name="git-sha-2.939.0">
-    <hash type="sha-512">21a57d0884cc35ae906687d1d30d05dbfb50b674b62ba37e60e1745a83fd42a3ed99b7acb6ae64b1e01e44ec1e76994f3c9afd73f14364d38d2b3c043a4938da</hash>
-    <hash type="sha-256">e6294ede550afb8f9dbe61b9bc680e37e11f6a50fe46b66885815c59249f261f</hash>
-    <hash type="sha-1">213da06b1940d5c4536ea17564503247c69ee07e</hash>
-    <hash type="md5">1728ae073d6513d343c54fba772e8d45</hash>
+  <file name="git-sha-2.940.0">
+    <hash type="sha-512">ba1316ae31381a9dd958e15c6c8b4af7573b42c259bf2efa682bc24a3733b5b28665fa07fd721187de859b35d7982f90a76a28f8f7d82d358316b460f469d873</hash>
+    <hash type="sha-256">c5df75c8f1131c5ee7610c3462404692ec07a8c92e14c0ddaf0201ba029de4df</hash>
+    <hash type="sha-1">a11a245fa66d874bd7fbe75acbc43ae89d587377</hash>
+    <hash type="md5">48df34ec4e9f66ca68d6121e1207ed92</hash>
     <size>10</size>
-    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/git-sha-2.939.0</url>
-    <version>2.939.0</version>
+    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/git-sha-2.940.0</url>
+    <version>2.940.0</version>
   </file>
-  <file name="service_wrapper-2.939.0.xml">
+  <file name="service_wrapper-2.940.0.xml">
     <hash type="sha-512">fe22cd6fd90ded459b08385497032f2de4022f712dc753dc026ffbc024d3cdd5007f68886f0d4dd8a7832ece138455c3320ce65b72eec054ed3717f6212a7567</hash>
     <hash type="sha-256">a1f4729600504b0cc026ff5e826bb403b43a564780e091d01e0ab7bacb15906a</hash>
     <hash type="sha-1">a5a1e59f6bfaa23bffb85a6647bfbc3df1dbf594</hash>
     <hash type="md5">c0e9e8c1a9510c750742534ba431530b</hash>
     <size>708</size>
-    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/service_wrapper-2.939.0.xml</url>
-    <version>2.939.0</version>
+    <url>https://s3-external-1.amazonaws.com/bosh-agent-binaries/service_wrapper-2.940.0.xml</url>
+    <version>2.940.0</version>
   </file>
   <generator>metalink-repository-resource/0.0.0</generator>
-  <published>2026-12-14T22:32:09.820969715Z</published>
+  <published>2026-12-17T16:43:35.645955435Z</published>
 </metalink>
