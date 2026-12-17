@@ -44,12 +44,17 @@ module Bosh
           "sha1" => image_checksum,
           "operating_system" => "#{definition.operating_system.name}-#{definition.operating_system.version}",
           "stemcell_formats" => infrastructure.stemcell_formats,
-          "agent_features" => [],
+          "agent_features" => agent_features,
           "cloud_properties" => manifest_cloud_properties(disk_format, infrastructure, stemcell_name)
         }
 
         manifest["cloud_properties"]["features"] << "secure_boot" if secure_boot_supported?
         manifest
+      end
+
+      # The agent only enables systemd-supervised jobs on Resolute.
+      def agent_features
+        definition.operating_system.version == "resolute" ? ["systemd-jobs"] : []
       end
 
       def secure_boot_supported?

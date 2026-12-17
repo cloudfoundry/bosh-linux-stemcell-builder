@@ -105,7 +105,7 @@ describe Bosh::Stemcell::StemcellPackager do
         "version" => "1234",
         "bosh_protocol" => 1,
         "api_version" => 3,
-        "agent_features" => [],
+        "agent_features" => ["systemd-jobs"],
         "sha1" => "c1ebdefc3f8282a9d7d47803fb5030b61ffc793d", # SHA-1 of image above
         "operating_system" => "ubuntu-resolute",
         "stemcell_formats" => ["stemcell-format-a", "stemcell-format-b"],
@@ -130,10 +130,22 @@ describe Bosh::Stemcell::StemcellPackager do
       packager.package(disk_format)
 
       manifest = YAML.load_file(File.join(work_dir, "stemcell/stemcell.MF"))
-      expect(manifest["agent_features"]).to eq([])
+      expect(manifest["agent_features"]).to eq(["systemd-jobs"])
       contents, _, status = Open3.capture3("tar", "xOf", File.join(tarball_dir, "bosh-stemcell-1234-fake_infra-fake_hypervisor-ubuntu-resolute.tgz"), "stemcell.MF")
       expect(status.success?).to be(true)
       expect(YAML.safe_load(contents)["agent_features"]).to eq(manifest["agent_features"])
+    end
+
+    context "when the operating system is not Resolute" do
+      let(:operating_system) { Bosh::Stemcell::OperatingSystem.for("ubuntu", "noble") }
+
+      it "declares no agent features" do
+        tarball = packager.package(infrastructure.default_disk_format)
+
+        contents, _, status = Open3.capture3("tar", "xOf", tarball, "stemcell.MF")
+        expect(status).to be_success
+        expect(YAML.safe_load(contents)["agent_features"]).to eq([])
+      end
     end
 
     context "on Azure" do
