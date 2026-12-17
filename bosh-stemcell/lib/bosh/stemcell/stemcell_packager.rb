@@ -54,7 +54,7 @@ module Bosh
 
       # The agent only enables systemd-supervised jobs on Resolute.
       def agent_features
-        definition.operating_system.version == "resolute" ? ["systemd-jobs"] : []
+        (definition.operating_system.version == "resolute") ? ["systemd-jobs"] : []
       end
 
       def secure_boot_supported?
