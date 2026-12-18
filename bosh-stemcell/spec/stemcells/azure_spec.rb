@@ -20,6 +20,20 @@ describe "Azure Stemcell", stemcell_image: true do
     end
   end
 
+  context "installed by image_install_grub" do
+    describe "serial console on arm64", exclude_on_amd64: true do
+      it "passes the PL011 UART (ttyAMA0) and earlycon on every kernel boot entry" do
+        entries = file("/boot/efi/EFI/grub/grub.cfg").content.lines.grep(/^\s*linux\s+/).map(&:split)
+        expect(entries).not_to be_empty
+
+        entries.each do |args|
+          expect(args).to include("console=ttyAMA0,115200n8", "earlycon")
+          expect(args).not_to include(a_string_matching(/\A(console=ttyS0|earlyprintk)\b/))
+        end
+      end
+    end
+  end
+
   context "installed by bosh_azure_agent_settings", {
     exclude_on_alicloud: true,
     exclude_on_aws: true,

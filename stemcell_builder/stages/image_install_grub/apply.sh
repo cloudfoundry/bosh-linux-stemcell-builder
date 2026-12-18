@@ -75,8 +75,10 @@ add_on_exit "umount ${image_mount_point}/sys"
 echo "(hd0) ${device}" > ${image_mount_point}/boot/grub/device.map
 echo "(hd0) ${device}" > ${image_mount_point}/device.map # fallback for non-UEFI systems
 
+target_arch="$(stemcell_target_arch "${image_mount_point}")"
+
 # install bootsector into disk image file
-if [ "$(stemcell_target_arch ${image_mount_point})" == "arm64" ]; then
+if [ "${target_arch}" == "arm64" ]; then
   # ARM64 is UEFI-only; there is no i386-pc/BIOS fallback target.
   run_in_chroot ${image_mount_point} "grub-install --target=arm64-efi --efi-directory=/boot/efi --boot-directory=/boot/efi/EFI --removable -v --no-floppy ${device}"
 else
@@ -87,6 +89,7 @@ fi
 mkdir -p ${image_mount_point}/boot/efi/boot/grub
 cp ${image_mount_point}/boot/efi/EFI/BOOT/grub.cfg ${image_mount_point}/boot/efi/boot/grub/grub.cfg
 
+grub_console="console=ttyS0,115200n8 earlyprintk=ttyS0"
 grub_suffix=""
 case "${stemcell_infrastructure}" in
 aws)
@@ -96,6 +99,10 @@ azure)
   # For NVMe storage, Microsoft recommends setting nvme_core.io_timeout to 240 seconds
   # to avoid IO timeouts and let Azure handle disk failures or interruptions.
   grub_suffix="nvme_core.io_timeout=240"
+  # Azure Arm64 VMs expose a PL011 UART (ttyAMA0)
+  if [ "${target_arch}" == "arm64" ]; then
+    grub_console="console=ttyAMA0,115200n8 earlycon"
+  fi
   ;;
 cloudstack)
   grub_suffix="console=hvc0"
@@ -103,7 +110,7 @@ cloudstack)
 esac
 
 cat >${image_mount_point}/etc/default/grub <<EOF
-GRUB_CMDLINE_LINUX="vconsole.keymap=us net.ifnames=0 biosdevname=0 crashkernel=auto selinux=0 plymouth.enable=0 console=ttyS0,115200n8 earlyprintk=ttyS0 rootdelay=300 audit=1 cgroup_enable=memory swapaccount=1 apparmor=1 security=apparmor ${grub_suffix}"
+GRUB_CMDLINE_LINUX="vconsole.keymap=us net.ifnames=0 biosdevname=0 crashkernel=auto selinux=0 plymouth.enable=0 ${grub_console} rootdelay=300 audit=1 cgroup_enable=memory swapaccount=1 apparmor=1 security=apparmor ${grub_suffix}"
 EOF
 
 # we use a random password to prevent user from editing the boot menu
