@@ -23,7 +23,10 @@ stemcell_details:
     {iaas: vsphere, hypervisor: esxi},
     {iaas: warden, hypervisor: boshlite}
   ]
-  include_fips_iaas: []
+  include_fips_iaas: [
+    {iaas: aws, hypervisor: xen-hvm},
+    {iaas: google, hypervisor: kvm}
+  ]
 
 blobstore_types:
 - dav
