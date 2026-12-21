@@ -95,4 +95,16 @@ shared_examples_for "a Linux kernel module configured OS image" do
       its(:content) { should match "install algif_aead /bin/true" }
     end
   end
+
+  context "prevent tls module from being loaded" do
+    describe file("/etc/modprobe.d/blacklist.conf") do
+      its(:content) { should match "install tls /bin/true" }
+    end
+  end
+
+  context "prevent bonding module from being loaded" do
+    describe file("/etc/modprobe.d/blacklist.conf") do
+      its(:content) { should match "install bonding /bin/true" }
+    end
+  end
 end
