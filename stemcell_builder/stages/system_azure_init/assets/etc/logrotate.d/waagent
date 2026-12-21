@@ -1,0 +1,6 @@
+/var/log/waagent.log {
+    monthly
+    rotate 6
+    notifempty
+    missingok
+}

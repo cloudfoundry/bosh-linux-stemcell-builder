@@ -2,72 +2,63 @@
 
 set -e
 
-base_dir=$(readlink -nf $(dirname $0)/../..)
-source $base_dir/lib/prelude_apply.bash
+base_dir="$(readlink -nf "$(dirname "$0")"/../..)"
 
-packages="python3 python3-pyasn1 python3-setuptools python3-distro python-is-python3 \
-cloud-init linux-cloud-tools-common linux-cloud-tools-generic"
-pkg_mgr install $packages
+source "$base_dir/lib/prelude_apply.bash"
 
-wala_release=2.15.0.1
-wala_expected_sha1=155fd6f326a2bf2ff97b4ea2e2c83dc16a9c1768
+readonly WALA_RELEASE="2.16.0.2"
+readonly WALA_EXPECTED_SHA1="1b572cf08a89b6fbae88d554cfdb87e1d8b178c4"
 
-curl -L https://github.com/Azure/WALinuxAgent/archive/v${wala_release}.tar.gz > /tmp/wala.tar.gz
-sha1=$(cat /tmp/wala.tar.gz | openssl dgst -sha1  | awk 'BEGIN {FS="="}; {gsub(/ /,"",$2); print $2}')
-if [ "${sha1}" != "${wala_expected_sha1}" ]; then
-  echo "SHA1 of downloaded v${wala_release}.tar.gz ${sha1} does not match expected SHA1 ${wala_expected_sha1}."
-  rm -f /tmp/wala.tar.gz
-  exit 1
-fi
+install_walinuxagent() {
+  local tarball="$work/wala.tar.gz"
 
-mv -f /tmp/wala.tar.gz $chroot/tmp/wala.tar.gz
+  curl_five_times "$tarball" "https://github.com/Azure/WALinuxAgent/archive/v${WALA_RELEASE}.tar.gz"
+  echo "${WALA_EXPECTED_SHA1}  ${tarball}" | sha1sum -c -
+  mv -f "$tarball" "$chroot/tmp/wala.tar.gz"
 
-run_in_chroot $chroot "
-  cd /tmp/
-  tar zxvf wala.tar.gz
-  cd WALinuxAgent-${wala_release}
-  sudo python3 setup.py install --skip-data-files
-  cp bin/waagent* /usr/sbin/
-  chmod 0755 /usr/sbin/waagent*
-  cd /tmp/
-  sudo rm -fr WALinuxAgent-${wala_release}
-  rm wala.tar.gz
-"
-mkdir -p $chroot/var/log/azure
-cp -f $dir/assets/etc/waagent/waagent.conf $chroot/etc/waagent.conf
-cp -f $dir/assets/etc/waagent/walinuxagent.service $chroot/lib/systemd/system/walinuxagent.service
-chmod 0644 $chroot/lib/systemd/system/walinuxagent.service
-run_in_chroot $chroot "systemctl enable walinuxagent.service"
+  run_in_chroot "$chroot" "
+    cd /tmp
+    tar zxvf wala.tar.gz
+    cd WALinuxAgent-${WALA_RELEASE}
+    sudo python3 setup.py install --skip-data-files
+    cp bin/waagent* /usr/sbin/
+    chmod 0755 /usr/sbin/waagent*
+    cd /tmp
+    sudo rm -fr WALinuxAgent-${WALA_RELEASE}
+    rm wala.tar.gz
+  "
 
-cat > $chroot/etc/logrotate.d/waagent <<EOS
-/var/log/waagent.log {
-    monthly
-    rotate 6
-    notifempty
-    missingok
+  mkdir -p "$chroot/var/log/azure" "$chroot/etc/logrotate.d"
+  install -m 0644 "$assets_dir/etc/waagent/waagent.conf" "$chroot/etc/waagent.conf"
+  install -m 0644 "$assets_dir/etc/waagent/walinuxagent.service" "$chroot/lib/systemd/system/walinuxagent.service"
+  install -m 0644 "$assets_dir/etc/logrotate.d/waagent" "$chroot/etc/logrotate.d/waagent"
+  run_in_chroot "$chroot" "systemctl enable walinuxagent.service"
 }
-EOS
 
-#setup cloud-init
-rm $chroot/etc/cloud/*.cfg
-rm $chroot/etc/cloud/cloud.cfg.d/*.cfg
-cp -f $dir/assets/etc/cloud-init/cloud.cfg $chroot/etc/cloud/cloud.cfg
-cp -f $dir/assets/etc/cloud-init/*-*.cfg $chroot/etc/cloud/cloud.cfg.d/
+configure_cloud_init() {
+  rm -f "$chroot"/etc/cloud/*.cfg "$chroot"/etc/cloud/cloud.cfg.d/*.cfg
+  install -m 0644 "$assets_dir/etc/cloud-init/cloud.cfg" "$chroot/etc/cloud/cloud.cfg"
+  install -m 0644 "$assets_dir"/etc/cloud-init/{05-logging,90-azure-apt-sources,90-datasource}.cfg \
+    "$chroot/etc/cloud/cloud.cfg.d/"
 
+  # Append cloud-init's rsyslog rule to 50-default.conf so [CLOUDINIT] messages
+  # go only to /var/log/cloud-init.log (via "& stop") and not /var/log/syslog,
+  # then remove 21-cloudinit.conf so /etc/rsyslog.d only has builder-managed configs.
+  cat "$chroot/etc/rsyslog.d/21-cloudinit.conf" >> "$chroot/etc/rsyslog.d/50-default.conf"
+  rm -f "$chroot/etc/rsyslog.d/21-cloudinit.conf"
+}
 
-# this will append the following two relevant lines (plus a few commented out lines)
-# to the default-conf:
-# >> :syslogtag, isequal, "[CLOUDINIT]" /var/log/cloud-init.log
-# >> & stop
-# the effect is that cloud-init logs will not be contained in /var/log/syslog
+install_hyperv_kvp() {
+  pkg_mgr install linux-cloud-tools-common linux-cloud-tools-generic
+  install -m 0644 "$assets_dir/etc/cloud-init/10-azure-kvp.cfg" "$chroot/etc/cloud/cloud.cfg.d/"
+  run_in_chroot "$chroot" "systemctl enable hv-kvp-daemon.service"
+}
 
-cat $chroot/etc/rsyslog.d/21-cloudinit.conf >> $chroot/etc/rsyslog.d/50-default.conf
+pkg_mgr install python3 python3-pyasn1 python3-setuptools python3-distro python-is-python3 cloud-init
+install_walinuxagent
+configure_cloud_init
 
-# remove the the cloudinit conf file as we have a test explicitly checking for only
-# one syslog config file being present
-
-rm $chroot/etc/rsyslog.d/21-cloudinit.conf
-
-
-# Enable Hyper-V KVP daemon (installed via linux-cloud-tools)
-run_in_chroot "$chroot" "systemctl enable hv-kvp-daemon.service"
+# Ubuntu only builds linux-cloud-tools-generic (hv_kvp_daemon for the generic kernel) for amd64.
+if [ "$(stemcell_target_arch)" == "amd64" ]; then
+  install_hyperv_kvp
+fi
