@@ -88,6 +88,14 @@ describe "Ubuntu 22.04 OS image", os_image: true do
     end
   end
 
+  context "installed by bosh_sysstat" do
+    describe file("/etc/sysstat/sysstat") do
+      it "creates sysstat log files without access for others (CIS-6.1.3.1)" do
+        expect(subject.content).to match(/^UMASK=0027$/)
+      end
+    end
+  end
+
   context "installed by system_grub" do
     %w[
       grub2
