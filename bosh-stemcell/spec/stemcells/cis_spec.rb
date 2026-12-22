@@ -44,12 +44,18 @@ describe "CIS test case verification", {stemcell_image: true, security_spec: tru
       CIS-9.4
       CIS-9.5
       CIS-10.2
+      CIS-1.1.1.11
+      CIS-5.1.15
       CIS-5.1.18
       CIS-5.2.2
       CIS-5.2.3
       CIS-5.2.12
       CIS-5.2.13
+      CIS-5.3.3.2.4
+      CIS-5.3.3.2.5
+      CIS-5.3.3.2.8
       CIS-5.4.3.2
+      CIS-6.1.3.1
     ]
   end
 
