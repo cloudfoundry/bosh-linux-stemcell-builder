@@ -4,6 +4,9 @@ require "open3"
 module Bosh
   module Stemcell
     class StemcellPackager
+      # List a feature only if the agent in bosh-agent-version supports it, or `bosh create-env` fails.
+      AGENT_FEATURES = ["http-password-hmac-sha256"].freeze
+
       def initialize(options = {})
         @definition = options.fetch(:definition)
         @version = options.fetch(:version)
@@ -44,7 +47,7 @@ module Bosh
           "sha1" => image_checksum,
           "operating_system" => "#{definition.operating_system.name}-#{definition.operating_system.version}",
           "stemcell_formats" => infrastructure.stemcell_formats,
-          "agent_features" => [],
+          "agent_features" => AGENT_FEATURES,
           "cloud_properties" => manifest_cloud_properties(disk_format, infrastructure, stemcell_name)
         }
       end
