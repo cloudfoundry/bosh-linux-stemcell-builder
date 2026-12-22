@@ -4,7 +4,6 @@ require "open3"
 module Bosh
   module Stemcell
     class StemcellPackager
-      # List a feature only if the agent in bosh-agent-version supports it, or `bosh create-env` fails.
       AGENT_FEATURES = ["http-password-hmac-sha256"].freeze
 
       def initialize(options = {})
