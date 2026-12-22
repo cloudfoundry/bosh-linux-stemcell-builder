@@ -147,6 +147,17 @@ describe Bosh::Stemcell::StemcellPackager do
         expect(actual_manifest["cloud_properties"]["architecture"]).to eq("aarch64")
       end
 
+      it "merges architecture-specific infrastructure cloud properties" do
+        allow(infrastructure).to receive(:additional_cloud_properties_for)
+          .with("arm64")
+          .and_return({"arch_specific_property" => "arm64_value"})
+
+        packager.package("raw")
+
+        actual_manifest = YAML.load_file(File.join(work_dir, "stemcell/stemcell.MF"))
+        expect(actual_manifest["cloud_properties"]).to include("arch_specific_property" => "arm64_value")
+      end
+
       context "on AWS" do
         let(:infrastructure) { Bosh::Stemcell::Infrastructure.for("aws") }
 
