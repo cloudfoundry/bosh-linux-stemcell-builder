@@ -182,6 +182,18 @@ describe "Ubuntu 22.04 OS image", os_image: true do
       it "must use the cracklib library to set correct password requirements (CIS-9.2.1)" do
         expect(subject.content).to match(/password.*pam_cracklib\.so.*retry=3.*minlen=14.*dcredit=-1.*ucredit=-1.*ocredit=-1.*lcredit=-1/)
       end
+
+      it "limits repeated characters in a password to 3 (CIS-5.3.3.2.4)" do
+        expect(subject.content).to match(/password.*pam_cracklib\.so.*maxrepeat=3/)
+      end
+
+      it "limits sequential characters in a password to 3 (CIS-5.3.3.2.5)" do
+        expect(subject.content).to match(/password.*pam_cracklib\.so.*maxsequence=3/)
+      end
+
+      it "enforces password quality for the root user (CIS-5.3.3.2.8)" do
+        expect(subject.content).to match(/password.*pam_cracklib\.so.*enforce_for_root/)
+      end
     end
 
     describe file("/etc/pam.d/common-account") do
