@@ -1,12 +1,12 @@
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
   <file name="ubuntu-noble.tgz">
-    <hash type="sha-512">03d664daf5f8def368257b00fbd1109997567b260315f3822b2baa5f768e162b3853fbeed3022ecb6182b0fb6e81fb27773e5ab72faba47c1983c4574f581846</hash>
-    <hash type="sha-256">ef838c707680cac86b926f88b8fc50f6c0b0496e0532d0a712e49b2caff0cc34</hash>
-    <hash type="sha-1">9f017e54cec2f61377af8cbecc6cfd9eef1f7f90</hash>
-    <hash type="md5">5252de15e329b9ac3148dae5496be04d</hash>
-    <size>385265403</size>
+    <hash type="sha-512">4ea8e529f960ac5c047fcbd11d0a5996cb3358ba987051a07f0af13efd025541aebd154338de4cbd3cfe019ee8598e131318488e471625ba731dcbefa3a844ce</hash>
+    <hash type="sha-256">faf2a51240f5319feec8a66768caec218606bc70d98ff6cab5a7c0702e497e9c</hash>
+    <hash type="sha-1">011a49a6fe576ba532cf817f5933bbd3b4c9b54b</hash>
+    <hash type="md5">5ff5e3a8027b3798f8ac64f182e700c4</hash>
+    <size>385355283</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-noble/ubuntu-noble.tgz</url>
-    <version>450.0.0</version>
+    <version>451.0.0</version>
   </file>
   <file name="usn-log.json">
     <hash type="sha-512">be2d9bbc8b96eb2db9f9adb7e47daf4e022f4ec24c95b18113438ab182802b3bb2a705c713f5e11d139816523d2fc0310155ae03f9297dab74465bcc77ce4db9</hash>
@@ -15,8 +15,8 @@
     <hash type="md5">d5e1e466ca26921b20c5b7f62af28c32</hash>
     <size>122378</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-noble/usn-log.json</url>
-    <version>450.0.0</version>
+    <version>451.0.0</version>
   </file>
   <generator>metalink-repository-resource/0.0.0</generator>
-  <published>2026-12-21T19:43:26.158647259Z</published>
+  <published>2026-12-22T07:12:36.144225323Z</published>
 </metalink>
