@@ -76,11 +76,10 @@ describe "Ubuntu 22.04 OS image", os_image: true do
       expect(sshd_config.content).to match(/^Ciphers #{ciphers}$/)
     end
 
-    it "allows only secure HMACs", exclude_on_fips: true do
+    it "allows only secure HMACs (CIS-5.1.15)", exclude_on_fips: true do
       macs = %w[
         hmac-sha2-512-etm@openssh.com
         hmac-sha2-256-etm@openssh.com
-        umac-128-etm@openssh.com
         hmac-sha2-512
         hmac-sha2-256
         umac-128@openssh.com
