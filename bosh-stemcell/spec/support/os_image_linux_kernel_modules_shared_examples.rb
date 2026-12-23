@@ -107,4 +107,10 @@ shared_examples_for "a Linux kernel module configured OS image" do
       its(:content) { should match "install bonding /bin/true" }
     end
   end
+
+  context "prevent firewire-core module from being loaded (CIS-1.1.1.11)" do
+    describe file("/etc/modprobe.d/blacklist.conf") do
+      its(:content) { should match "install firewire-core /bin/true" }
+    end
+  end
 end

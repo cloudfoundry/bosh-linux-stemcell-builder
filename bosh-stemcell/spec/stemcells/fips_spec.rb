@@ -18,7 +18,7 @@ describe "FIPS Stemcell", os_image: true do
   context "installed by base_ssh" do
     subject(:sshd_config) { file("/etc/ssh/sshd_config") }
 
-    it "allows only secure HMACs" do
+    it "allows only secure HMACs (CIS-5.1.15)" do
       macs = %w[
         hmac-sha2-512-etm@openssh.com
         hmac-sha2-256-etm@openssh.com

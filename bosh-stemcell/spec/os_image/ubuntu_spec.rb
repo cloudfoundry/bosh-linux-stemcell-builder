@@ -76,16 +76,23 @@ describe "Ubuntu 22.04 OS image", os_image: true do
       expect(sshd_config.content).to match(/^Ciphers #{ciphers}$/)
     end
 
-    it "allows only secure HMACs", exclude_on_fips: true do
+    it "allows only secure HMACs (CIS-5.1.15)", exclude_on_fips: true do
       macs = %w[
         hmac-sha2-512-etm@openssh.com
         hmac-sha2-256-etm@openssh.com
-        umac-128-etm@openssh.com
         hmac-sha2-512
         hmac-sha2-256
         umac-128@openssh.com
       ].join(",")
       expect(sshd_config.content).to match(/^MACs #{macs}$/)
+    end
+  end
+
+  context "installed by bosh_sysstat" do
+    describe file("/etc/sysstat/sysstat") do
+      it "creates sysstat log files without access for others (CIS-6.1.3.1)" do
+        expect(subject.content).to match(/^UMASK=0027$/)
+      end
     end
   end
 
@@ -182,6 +189,18 @@ describe "Ubuntu 22.04 OS image", os_image: true do
 
       it "must use the cracklib library to set correct password requirements (CIS-9.2.1)" do
         expect(subject.content).to match(/password.*pam_cracklib\.so.*retry=3.*minlen=14.*dcredit=-1.*ucredit=-1.*ocredit=-1.*lcredit=-1/)
+      end
+
+      it "limits repeated characters in a password to 3 (CIS-5.3.3.2.4)" do
+        expect(subject.content).to match(/password.*pam_cracklib\.so.*maxrepeat=3/)
+      end
+
+      it "limits sequential characters in a password to 3 (CIS-5.3.3.2.5)" do
+        expect(subject.content).to match(/password.*pam_cracklib\.so.*maxsequence=3/)
+      end
+
+      it "enforces password quality for the root user (CIS-5.3.3.2.8)" do
+        expect(subject.content).to match(/password.*pam_cracklib\.so.*enforce_for_root/)
       end
     end
 
