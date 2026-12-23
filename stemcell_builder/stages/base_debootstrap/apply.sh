@@ -17,11 +17,13 @@ echo "Running debootstrap"
 # it tries to rm -rf the chroot, but if /proc is mounted it cannot remove the
 # proc virtual files, leaving a partially populated directory that would trip up
 # a subsequent run.
-for _mnt in proc sys dev/pts dev; do
-  umount -l "$chroot/$_mnt" 2>/dev/null || true
-done
-rm -rf "$chroot"
-mkdir -p "$chroot"
+reset_chroot() {
+  for _mnt in proc sys dev/pts dev; do
+    umount -l "$chroot/$_mnt" 2>/dev/null || true
+  done
+  rm -rf "$chroot"
+  mkdir -p "$chroot"
+}
 
 # Detect Rosetta x86_64 translation (Apple Silicon host running amd64 container).
 _rosetta=false
@@ -54,16 +56,18 @@ fi
 #       layer off but the underlying procfs survives, keeping /proc/self/exe
 #       available for Rosetta throughout the entire second stage.
 _dockerenv_hidden=false
-if [ "$_rosetta" = true ]; then
-  if [ -e /.dockerenv ]; then
-    mv /.dockerenv /.dockerenv.hidden
-    _dockerenv_hidden=true
-  fi
+prepare_rosetta() {
+  if [ "$_rosetta" = true ]; then
+    if [ -e /.dockerenv ]; then
+      mv /.dockerenv /.dockerenv.hidden
+      _dockerenv_hidden=true
+    fi
 
-  mkdir -p "$chroot/proc"
-  mount -t proc proc "$chroot/proc"
-  mount --bind "$chroot/proc" "$chroot/proc"
-fi
+    mkdir -p "$chroot/proc"
+    mount -t proc proc "$chroot/proc"
+    mount --bind "$chroot/proc" "$chroot/proc"
+  fi
+}
 
 cleanup_debootstrap() {
   if [ "$_rosetta" = true ]; then
@@ -74,11 +78,35 @@ cleanup_debootstrap() {
     mv /.dockerenv.hidden /.dockerenv 2>/dev/null || true
   fi
 }
-trap cleanup_debootstrap EXIT
 
-debootstrap --arch="$base_debootstrap_arch" "$base_debootstrap_suite" "$chroot" "${UBUNTU_DEBOOTSTRAP_MIRROR:-}"
+# debootstrap stops at the first package it cannot download. Alternate between
+# mirrors, and keep verified packages in a cache so a retry fetches only the rest.
+debootstrap_mirrors=("${UBUNTU_DEBOOTSTRAP_MIRROR:-http://archive.ubuntu.com/ubuntu}" http://archive.ubuntu.com/ubuntu)
+debootstrap_attempts=4
+debootstrap_tmp="$(mktemp -d)"
+mkdir "$debootstrap_tmp/cache"
+printf 'timeout = 30\ntries = 3\n' > "$debootstrap_tmp/wgetrc"
+trap 'cleanup_debootstrap; rm -rf "$debootstrap_tmp"' EXIT
+
+for ((attempt = 1; attempt <= debootstrap_attempts; attempt++)); do
+  mirror="${debootstrap_mirrors[(attempt - 1) % ${#debootstrap_mirrors[@]}]}"
+  echo "debootstrap attempt $attempt of $debootstrap_attempts from $mirror"
+  reset_chroot
+  prepare_rosetta
+  if WGETRC="$debootstrap_tmp/wgetrc" debootstrap --cache-dir="$debootstrap_tmp/cache" \
+    --arch="$base_debootstrap_arch" "$base_debootstrap_suite" "$chroot" "$mirror"; then
+    break
+  fi
+  if [ "$attempt" -eq "$debootstrap_attempts" ]; then
+    echo "debootstrap failed $debootstrap_attempts times"
+    exit 1
+  fi
+  cleanup_debootstrap
+  sleep 15
+done
 
 cleanup_debootstrap
+rm -rf "$debootstrap_tmp"
 trap - EXIT
 
 # See https://bugs.launchpad.net/ubuntu/+source/update-manager/+bug/24061

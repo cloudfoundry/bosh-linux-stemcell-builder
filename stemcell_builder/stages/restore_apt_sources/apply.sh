@@ -13,6 +13,7 @@ deb http://archive.ubuntu.com/ubuntu $DISTRIB_CODENAME main universe multiverse
 deb http://archive.ubuntu.com/ubuntu $DISTRIB_CODENAME-updates main universe multiverse
 deb http://security.ubuntu.com/ubuntu $DISTRIB_CODENAME-security main universe multiverse
 EOS
+rm -f "$chroot/etc/apt/build-mirrors.txt"
 
 # Every file in /var/lib/apt/lists is named for the build-time snapshot mirror
 # that the heredoc above just replaced, so apt discards and refetches all of it
