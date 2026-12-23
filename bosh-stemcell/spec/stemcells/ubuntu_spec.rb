@@ -556,6 +556,10 @@ describe "Ubuntu 22.04 stemcell image", stemcell_image: true do
       its(:stdout) { should match(/^0$/) }
     end
 
+    describe file("/etc/apt/build-mirrors.txt") do
+      it { should_not exist }
+    end
+
     # Regenerated on demand by the next `apt-get update`.
     describe command("ls /var/cache/apt/*.bin 2>/dev/null | wc -l") do
       its(:stdout) { should match(/^0$/) }
