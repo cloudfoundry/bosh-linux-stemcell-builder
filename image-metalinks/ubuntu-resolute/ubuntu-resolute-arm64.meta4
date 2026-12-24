@@ -1,12 +1,12 @@
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
   <file name="ubuntu-resolute.tgz">
-    <hash type="sha-512">401a6585afba49326f8aea765356be51c1e7681d66eb0d13b68477bfbfd998bbd672c1523567aed695a763af38a355f004a0107501c537799d93883011f2be58</hash>
-    <hash type="sha-256">c0d40342b1149fc916a91f3fb1661f5d5676413f134980f84b1ce0cea78a6167</hash>
-    <hash type="sha-1">7e71b82f8311c1b01b648d7efc446826db582541</hash>
-    <hash type="md5">d08cfe7c1dcc846f99a8aaf8839daf70</hash>
-    <size>406784096</size>
+    <hash type="sha-512">f7a9b54334668ff90b67cf494640ddfcf0d78c8aea3361328a6128bd4e9b47d7397c231588de70241ed4cf819f3c12683b4397b35a47a4109b01c77bb1058dcd</hash>
+    <hash type="sha-256">e4a1bf99d7e7ff58fea3b318ba3504e25a9a235e02749baf9aeeabb3358c44e5</hash>
+    <hash type="sha-1">7c58b154a70d3f4799b2f8f3dd8f75d32dd479a4</hash>
+    <hash type="md5">b5448f9850888dfc7edd1d3f64734c5c</hash>
+    <size>406830586</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-resolute-arm64/ubuntu-resolute.tgz</url>
-    <version>18.0.0</version>
+    <version>19.0.0</version>
   </file>
   <file name="usn-log.json">
     <hash type="sha-512">aedfcc2835b1df624d921bad35ef24bdd71e7b4c50284d7b5aed7b39e2959ef9bcc905a82f0f1cd2b5eb73c284f9d6d3770b0568b6d6619fa5255b5b8dcfc893</hash>
@@ -15,8 +15,8 @@
     <hash type="md5">74e7077bf0960865cd717bed15e214a0</hash>
     <size>213602</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-resolute-arm64/usn-log.json</url>
-    <version>18.0.0</version>
+    <version>19.0.0</version>
   </file>
   <generator>metalink-repository-resource/0.0.0</generator>
-  <published>2026-12-22T08:04:53.812104678Z</published>
+  <published>2026-12-24T01:31:18.454379375Z</published>
 </metalink>
