@@ -10,6 +10,13 @@ if [[ -n "${DEBUG:-}" ]]; then
   export BOSH_LOG_PATH="${BOSH_LOG_PATH:-${REPO_PARENT}/bosh-debug.log}"
 fi
 
+for param in AWS_ENDPOINT FROM_INDEX_PATH TO_INDEX_PATH; do
+  if [ -z "${!param:-}" ] || [ "${!param}" == 'required' ]; then
+    echo "environment variable $param must be set"
+    exit 1
+  fi
+done
+
 VERSION=$( cat "${REPO_PARENT}/version/number" | sed 's/\.0$//' )
 export VERSION
 
