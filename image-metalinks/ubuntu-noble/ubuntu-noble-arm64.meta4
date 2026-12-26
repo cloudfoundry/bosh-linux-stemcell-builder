@@ -1,22 +1,22 @@
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
   <file name="ubuntu-noble.tgz">
-    <hash type="sha-512">00d286f1142007546111dc1c87929670b2aed064dbfdcc18efd354488e1296c58c08125178996e58003a82bd2417ee8453cf6e8df973cdf868aee0671afde7de</hash>
-    <hash type="sha-256">dc664cd69181ec5006c9d16e6f2179ad48b6833690bcd8bcabcc080ffdfd2c12</hash>
-    <hash type="sha-1">f93daba8d4483182cf5d9df3b80536bb411a6628</hash>
-    <hash type="md5">a58a43962ebae420f63edb11f6367038</hash>
-    <size>374902497</size>
+    <hash type="sha-512">e26b299db0d08e8e9ef77bf777b7913b84a675b5c8d055af49522a90010e7a8cc3be99063e2869b199ed6b0604584f188ae24ebf8c951602a139019c0dfdafff</hash>
+    <hash type="sha-256">bb9914a39be69b511567cbdf48a578860282c7f3eab1cc3cb0b54cb8b11fa127</hash>
+    <hash type="sha-1">cb9b5cc28138253e0f15b181f3ebc4cdc6c27f55</hash>
+    <hash type="md5">e09a851e5b11eae8f6636cf6a5286e27</hash>
+    <size>374905695</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-noble-arm64/ubuntu-noble.tgz</url>
-    <version>10.0.0</version>
+    <version>11.0.0</version>
   </file>
   <file name="usn-log.json">
-    <hash type="sha-512">be2d9bbc8b96eb2db9f9adb7e47daf4e022f4ec24c95b18113438ab182802b3bb2a705c713f5e11d139816523d2fc0310155ae03f9297dab74465bcc77ce4db9</hash>
-    <hash type="sha-256">e01e23f905760ada4d8f1f6426109448e1c9d9e23cc1193de4dca2025a955814</hash>
-    <hash type="sha-1">34c18c6df0df2760886282f511b14bdeb0cd9fc1</hash>
-    <hash type="md5">d5e1e466ca26921b20c5b7f62af28c32</hash>
-    <size>122378</size>
+    <hash type="sha-512">7e04b495e93f3d3f223213d085de75ca1a74d3031c634865c22cb6447f023ba1acf06388a562d7cf0e5eb409f0c8eee1d907454999d1c199dfb86652c2a21a5b</hash>
+    <hash type="sha-256">cad470e88dd8c6e76c4f96859953b0c5d2d7fa1213df66b5f284697779f95f1c</hash>
+    <hash type="sha-1">538b68e0a7414e7fdc4cecce4f3ab416ae7685f2</hash>
+    <hash type="md5">522502918b08f0b941e8a78bc9f34c26</hash>
+    <size>255875</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-noble-arm64/usn-log.json</url>
-    <version>10.0.0</version>
+    <version>11.0.0</version>
   </file>
   <generator>metalink-repository-resource/0.0.0</generator>
-  <published>2026-12-22T06:44:16.239027118Z</published>
+  <published>2026-12-26T10:17:22.69932654Z</published>
 </metalink>
