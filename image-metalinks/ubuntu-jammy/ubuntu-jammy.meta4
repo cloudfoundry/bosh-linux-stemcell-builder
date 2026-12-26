@@ -1,12 +1,12 @@
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
   <file name="ubuntu-jammy.tgz">
-    <hash type="sha-512">9f7e5442017dc983e4544e932bbe6b22c8587465bb6e743550a2ae1220c2cb9e6645bc61713ec028f594637d41216b99644938f6406ce0a3b34fce922833cde0</hash>
-    <hash type="sha-256">c5aa131365845dee8c42dae21858f509183a99587673964d80836c74ec4e1a15</hash>
-    <hash type="sha-1">37f661b0f40fb62aa8ae32c4770c5fdc8ef6dabc</hash>
-    <hash type="md5">66d085efc9fdaba50c19d56cd71d59f9</hash>
-    <size>439882953</size>
+    <hash type="sha-512">e4ccbe6ea91b2a1af6d2f6c19723cd9fec62fb4b5bc984000b7e0d1b561f982f825843c7d740099bf5df822201e77d6b59f242ea3cc479655137f5ad0ca3c577</hash>
+    <hash type="sha-256">c109e4576950d80f63130454a45cd51a919f58067ed62d44d2eb4f9e05f99705</hash>
+    <hash type="sha-1">c3ca3d7fd8e53bbce93e1f0f0c730f7d1259ae90</hash>
+    <hash type="md5">6ae5ba906106bf2c48f69161708d6249</hash>
+    <size>439878924</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-jammy/ubuntu-jammy.tgz</url>
-    <version>1429.0.0</version>
+    <version>1430.0.0</version>
   </file>
   <file name="usn-log.json">
     <hash type="sha-512">5e05a6d42ea3c1d6e4353e60196e25db0dae27ea90e6fb4d3becbed151416cc0dd6c638261c742c22ca8c8ae3842d74a1bc9ffd4dc6523d99b9dfdc098f4e616</hash>
@@ -15,8 +15,8 @@
     <hash type="md5">4a3fb64cd10e5c201fa5899d011bdb59</hash>
     <size>106494</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-jammy/usn-log.json</url>
-    <version>1429.0.0</version>
+    <version>1430.0.0</version>
   </file>
   <generator>metalink-repository-resource/0.0.0</generator>
-  <published>2026-12-26T10:25:46.753176604Z</published>
+  <published>2026-12-26T10:43:54.427409561Z</published>
 </metalink>
