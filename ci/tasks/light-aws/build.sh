@@ -15,6 +15,7 @@ ami_server_side_encryption=${ami_server_side_encryption:-}
 ami_excluded_destinations=${ami_excluded_destinations:-}
 
 : "${bosh_io_bucket_name:?}"
+: "${S3_API_ENDPOINT:?}"
 : "${ami_description:?}"
 : "${ami_virtualization_type:?}"
 : "${ami_visibility:?}"

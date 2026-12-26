@@ -1,0 +1,8 @@
+#@ load("@ytt:data", "data")
+#@ load("@ytt:struct", "struct")
+#@ load("storage.star", "index_uri", "storage_path")
+#! Prints every location resolved for the current branch (not part of the pipeline):
+#!   ytt -f ci/storage-locations.yml -f ci/pipeline-vars.yml -f ci/pipeline-storage.yml -f ci/storage.star
+---
+storage: #@ {name: storage_path(name) for name in struct.decode(data.values.storage.locations)}
+index: #@ {name: index_uri(name) for name in struct.decode(data.values.storage.index.locations)}

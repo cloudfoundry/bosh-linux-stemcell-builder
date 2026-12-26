@@ -19,12 +19,12 @@ export VERSION
 
 git clone "${REPO_PARENT}/stemcells-index" "${REPO_PARENT}/stemcells-index-output"
 
-meta4_path="${REPO_PARENT}/stemcells-index-output/$TO_INDEX/$OS_NAME-$OS_VERSION/$VERSION/stemcells.meta4"
+meta4_path="${REPO_PARENT}/stemcells-index-output/$TO_INDEX_PATH/$VERSION/stemcells.meta4"
 
 mkdir -p "$( dirname "$meta4_path" )"
 meta4 create --metalink="$meta4_path"
 
-find "${REPO_PARENT}/stemcells-index-output/$FROM_INDEX/$OS_NAME-$OS_VERSION/$VERSION" -name "*.meta4" -print0 \
+find "${REPO_PARENT}/stemcells-index-output/$FROM_INDEX_PATH/$VERSION" -name "*.meta4" -print0 \
   | xargs --null -n1 -- meta4 import-metalink --metalink="$meta4_path"
 
 cd "${REPO_PARENT}/stemcells-index-output"
@@ -39,7 +39,6 @@ cd "${REPO_PARENT}"
 #
 # copy s3 objects into the public bucket
 #
-#TODO: use gcp or use aws and use google s3 url s3://storage.googleapis.com/$FROM_BUCKET_NAME
 
 if [ -n "${AWS_ROLE_ARN}" ]; then
   aws configure --profile creds_account set aws_access_key_id "${AWS_ACCESS_KEY_ID}"

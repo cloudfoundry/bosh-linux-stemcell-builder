@@ -1,14 +1,17 @@
-# FIPS stemcells
+# FIPS Stemcells
 
-## access to the fips stemcell buckets
+FIPS stemcells are not public. The pipeline uploads them to two private GCS buckets:
 
-fips stemcells when published in the pipeline
-will be put in a private bucket called `bosh-core-stemcells-fips`
+| Bucket                               | Contents                    |
+|--------------------------------------|-----------------------------|
+| `bosh-core-stemcells-candidate-fips` | Candidate builds            |
+| `bosh-core-stemcells-fips`           | Published stemcells         |
 
-if a working groups needs these fips stemcell the can retrieve them with the
-[bosh-io-stemcell](https://github.com/concourse/bosh-io-stemcell-resource) concourse resource => 1.2.1
+The folders inside these buckets are set by the `candidate_fips` and `published_fips` locations in [ci/pipeline-storage.yml](../ci/pipeline-storage.yml).
 
-by setting
+## Using FIPS Stemcells
+
+Working groups retrieve FIPS stemcells with the [bosh-io-stemcell](https://github.com/concourse/bosh-io-stemcell-resource) Concourse resource, version 1.2.1 or later, and pass HMAC credentials:
 
 ```yaml
 resources:
@@ -17,37 +20,54 @@ resources:
   source:
     name: bosh-aws-xen-hvm-ubuntu-jammy-fips-go_agent
     auth:
-        access_key: ((access_key-credhub_ref))
-        secret_key: ((secret_key-credhub_ref))
+      access_key: ((access_key-credhub_ref))
+      secret_key: ((secret_key-credhub_ref))
 ```
 
-for this you need a service account setup with hmac keys
-https://cloud.google.com/storage/docs/authentication/hmackeys
+## Granting Access
 
-## setup access
+### Working Group
 
-setup access permissions for the `bosh-core-stemcells-fips` bucket
+1. Create a service account in your own GCP project.
+2. Create [HMAC keys](https://cloud.google.com/storage/docs/authentication/hmackeys) for it and store them in CredHub for the resource above.
+3. Send the service account email (for example `test-dev@myproject.iam.gserviceaccount.com`) to the bucket owners.
 
-### working group actions
+### Bucket Owners
 
-a service account should be setup in the working group that want to access the fips stemcells.
-this account should then be enabled with [hmac keys](https://cloud.google.com/storage/docs/authentication/hmackeys)
+Requires the [gcloud CLI](https://cloud.google.com/sdk/docs/install).
 
-#### bucket owner actions
-
-requirements:
-- [gcloud](https://cloud.google.com/sdk/docs/install)
-- [gsutil](https://cloud.google.com/storage/docs/gsutil_install)
-
-Login to the `cloud-foundry-310819` GCP project `gcloud auth login` and setup
-access for cross-project buckets. In the example below replace PLACEHOLDER with
-the service account that is created in the previous steps. 
-Ex: `test-dev@myproject.iam.gserviceaccount.com`
+Log in and select the `cloud-foundry-310819` project:
 
 ```shell
-gsutil defacl ch -u PLACEHOLDER:READER gs://bosh-core-stemcells-fips
-gsutil acl ch -u PLACEHOLDER:READER gs://bosh-core-stemcells-fips
-gsutil -m acl ch -r -u PLACEHOLDER:READER gs://bosh-core-stemcells-fips
+gcloud auth login
+gcloud config set project cloud-foundry-310819
 ```
 
-Reference: https://cloud.google.com/dataprep/docs/concepts/gcs-buckets
+Grant the service account read access to the published bucket. Replace `SERVICE_ACCOUNT` with the email from the working group:
+
+```shell
+export bucket="gs://bosh-core-stemcells-fips"
+export service_account="SERVICE_ACCOUNT"
+
+# new objects
+gcloud storage buckets update "${bucket}" --add-default-object-acl-grant="entity=user-${service_account},role=READER"
+# the bucket itself
+gcloud storage buckets update "${bucket}" --add-acl-grant="entity=user-${service_account},role=READER"
+# existing objects
+gcloud storage objects update "${bucket}/**" --add-acl-grant="entity=user-${service_account},role=READER"
+```
+
+These ACL commands only work while the bucket uses fine-grained access control. Check with:
+
+```shell
+gcloud storage buckets describe "${bucket}" --format="value(uniform_bucket_level_access)"
+```
+
+If this prints `True`, grant access with IAM instead:
+
+```shell
+gcloud storage buckets add-iam-policy-binding "${bucket}" \
+  --member="serviceAccount:${service_account}" --role=roles/storage.objectViewer
+```
+
+Reference: <https://cloud.google.com/storage/docs/access-control>

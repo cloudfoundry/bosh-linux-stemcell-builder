@@ -1,5 +1,7 @@
 #@ load("@ytt:data", "data")
 
+#@ load("storage.star", "index_path", "index_repo", "index_uri", "storage_bucket", "storage_endpoint", "storage_endpoint_url", "storage_path", "storage_prefix", "storage_url")
+
 #@yaml/text-templated-strings
 ---
 
@@ -8,12 +10,12 @@
   type: metalink-repository
   source:
     mirror_files:
-      - destination: s3://storage.googleapis.com/bosh-core-stemcells-candidate(@= FIPS @)/(@= IAAS @)/{{.Name}}
+      - destination: (@= storage_url("candidate", FIPS) @)/(@= IAAS @)/{{.Name}}
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
     filters:
       - repositorypath: "*/(@= IAAS @)-(@= HYPERVISOR @)(@= FIPS @)(@= data.values.stemcell_details.agent_suffix @).meta4"
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git//dev/(@= data.values.stemcell_details.os_name @)(@= FIPS @)/
+    uri: (@= index_uri("dev", FIPS) @)/
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -57,9 +59,10 @@ plan:
       HYPERVISOR: #@ HYPERVISOR
       IAAS: #@ IAAS
       OS_NAME: ubuntu
-      S3_API_ENDPOINT: storage.googleapis.com
+      S3_API_ENDPOINT: #@ storage_endpoint()
       OS_VERSION: (@= data.values.stemcell_details.os_short_name @)(@= FIPS @)
-      STEMCELL_BUCKET: bosh-core-stemcells-candidate(@= FIPS @)
+      STEMCELL_BUCKET: #@ storage_path("candidate", FIPS)
+      STEMCELL_INDEX_PATH: #@ index_path("dev", FIPS)
       GIT_USER_EMAIL: (@= data.values.stemcell_details.bot_email @)
       GIT_USER_NAME: (@= data.values.stemcell_details.bot_name @)
       AGENT_SUFFIX: (@= data.values.stemcell_details.agent_suffix @)
@@ -120,7 +123,8 @@ do:
       ami_server_side_encryption: ""
       ami_virtualization_type: hvm
       ami_visibility: public
-      S3_API_ENDPOINT: storage.googleapis.com
+      bosh_io_bucket_name: #@ storage_path("aws_light_published")
+      S3_API_ENDPOINT: #@ storage_endpoint()
       efi: (@= str(efi).lower() @)
 #@ end
 
@@ -778,16 +782,15 @@ jobs:
       COMMIT_PREFIX: candidate
       COPY_KEYS:
       #@ for iaas in data.values.stemcell_details.include_fips_iaas:
-        - (@= iaas.iaas @)/bosh-stemcell-%s-(@= iaas.iaas @)-(@= iaas.hypervisor @)-(@= data.values.stemcell_details.os_name @)-fips(@= data.values.stemcell_details.agent_suffix @).tgz
+        - (@= storage_prefix("candidate", "-fips") @)(@= iaas.iaas @)/bosh-stemcell-%s-(@= iaas.iaas @)-(@= iaas.hypervisor @)-(@= data.values.stemcell_details.os_name @)-fips(@= data.values.stemcell_details.agent_suffix @).tgz
       #@ end
-      FROM_BUCKET_NAME: bosh-core-stemcells-candidate-fips
-      FROM_INDEX: dev
+      FROM_BUCKET_NAME: #@ storage_bucket("candidate", "-fips")
+      FROM_INDEX_PATH: #@ index_path("dev", "-fips")
       OS_NAME: ubuntu
       OS_VERSION: (@= data.values.stemcell_details.os_short_name @)-fips
-      TO_BUCKET_NAME: bosh-core-stemcells-candidate-fips
-      TO_INDEX: candidate
-      AWS_ENDPOINT: "https://storage.googleapis.com"
-      S3_API_ENDPOINT: storage.googleapis.com
+      TO_BUCKET_NAME: #@ storage_bucket("candidate", "-fips")
+      TO_INDEX_PATH: #@ index_path("candidate", "-fips")
+      AWS_ENDPOINT: #@ storage_endpoint_url()
       GIT_USER_EMAIL: (@= data.values.stemcell_details.bot_email @)
       GIT_USER_NAME: (@= data.values.stemcell_details.bot_name @)
     #@ end
@@ -800,16 +803,15 @@ jobs:
       COMMIT_PREFIX: candidate
       COPY_KEYS:
       #@ for iaas in data.values.stemcell_details.include_iaas:
-        - (@= iaas.iaas @)/bosh-stemcell-%s-(@= iaas.iaas @)-(@= iaas.hypervisor @)-(@= data.values.stemcell_details.os_name @)(@= data.values.stemcell_details.agent_suffix @).tgz
+        - (@= storage_prefix("candidate") @)(@= iaas.iaas @)/bosh-stemcell-%s-(@= iaas.iaas @)-(@= iaas.hypervisor @)-(@= data.values.stemcell_details.os_name @)(@= data.values.stemcell_details.agent_suffix @).tgz
       #@ end
-      FROM_BUCKET_NAME: bosh-core-stemcells-candidate
-      FROM_INDEX: dev
+      FROM_BUCKET_NAME: #@ storage_bucket("candidate")
+      FROM_INDEX_PATH: #@ index_path("dev")
       OS_NAME: ubuntu
       OS_VERSION: (@= data.values.stemcell_details.os_short_name @)
-      TO_BUCKET_NAME: bosh-core-stemcells-candidate
-      TO_INDEX: candidate
-      AWS_ENDPOINT: "https://storage.googleapis.com"
-      S3_API_ENDPOINT: storage.googleapis.com
+      TO_BUCKET_NAME: #@ storage_bucket("candidate")
+      TO_INDEX_PATH: #@ index_path("candidate")
+      AWS_ENDPOINT: #@ storage_endpoint_url()
       GIT_USER_EMAIL: (@= data.values.stemcell_details.bot_email @)
       GIT_USER_NAME: (@= data.values.stemcell_details.bot_name @)
   - in_parallel:
@@ -1122,9 +1124,9 @@ jobs:
       file: bosh-stemcells-ci/ci/tasks/light-google/make-raw-from-heavy-stemcell.yml
       image: gce-cpi-release-registry-image
       params:
-        BUCKET_NAME: bosh-gce-raw-stemcells-new
-        STEMCELL_BUCKET_PATH: bosh-gce-light-stemcells
-        S3_API_ENDPOINT: storage.googleapis.com
+        BUCKET_NAME: #@ storage_bucket("google_raw")
+        STEMCELL_BUCKET_PATH: #@ storage_path("google_light_published")
+        S3_API_ENDPOINT: #@ storage_endpoint()
     - params:
         file: raw-stemcell/bosh-stemcell-*-google-kvm-ubuntu-*.tar.gz
         predefined_acl: publicRead
@@ -1174,8 +1176,8 @@ jobs:
                 ```bash
                 gcloud auth revoke --all # start with clean slate
                 gcloud auth activate-service-account concourse@((gcp_project_id)).iam.gserviceaccount.com --key-file <( ((gcp_json_key)) )
-                gsutil rm gs://bosh-gce-raw-stemcells-new/STEMCELL_TO_BE_DELETED_raw.tar.gz
-                gsutil rm gs://bosh-gce-raw-stemcells-new/STEMCELL_TO_BE_DELETED_raw.tar.gz.sha1
+                gcloud storage rm gs://(@= storage_path("google_raw") @)/STEMCELL_TO_BE_DELETED_raw.tar.gz
+                gcloud storage rm gs://(@= storage_path("google_raw") @)/STEMCELL_TO_BE_DELETED_raw.tar.gz.sha1
                 gcloud auth revoke --all
                 ```
                 * re-fly pipeline after commenting-out `disable_manual_trigger: true`
@@ -1427,8 +1429,8 @@ resources:
 - name: bosh-aws-cpi-dev-artifacts
   type: gcs-resource
   source:
-    versioned_file: bosh-aws-cpi-dev-release.tgz
-    bucket: bosh-aws-cpi-pipeline
+    versioned_file: (@= storage_prefix("aws_cpi_dev_artifacts") @)bosh-aws-cpi-dev-release.tgz
+    bucket: #@ storage_bucket("aws_cpi_dev_artifacts")
     json_key: ((gcp_json_key))
 
 - name: light-aws-environment
@@ -1437,8 +1439,8 @@ resources:
     backend_config:
       access_key: ((aws_publish_us_access_key))
       secret_key: ((aws_publish_us_secret_key))
-      bucket: bosh-aws-light-terraform
-      key: state/terraform.tfstate
+      bucket: #@ storage_bucket("aws_light_terraform_state")
+      key: (@= storage_prefix("aws_light_terraform_state") @)terraform.tfstate
       region: ((aws_publish_us_region))
     vars:
       access_key: ((aws_publish_us_access_key))
@@ -1457,8 +1459,8 @@ resources:
     backend_type: gcs
     backend_config:
       credentials: ((gcp_json_key))
-      bucket: bosh-gce-light-stemcell-ci-terraform-state
-      prefix: stemcell-ci-terraform/
+      bucket: #@ storage_bucket("google_light_terraform_state")
+      prefix: #@ storage_prefix("google_light_terraform_state")
     vars:
       gce_credentials_json: ((gcp_json_key))
       gce_project_id: ((gcp_project_id))
@@ -1469,18 +1471,18 @@ resources:
 
 - name: base-oss-google-ubuntu-stemcell
   source:
-    bucket: bosh-gce-raw-stemcells-new
+    bucket: #@ storage_bucket("google_raw")
     json_key: ((gcp_json_key))
-    regexp: bosh-stemcell-([0-9.]+)-google-kvm-ubuntu-[a-z]+-raw.tar.gz
+    regexp: (@= storage_prefix("google_raw") @)bosh-stemcell-([0-9.]+)-google-kvm-ubuntu-[a-z]+-raw.tar.gz
   type: gcs-resource
 
 - name: candidate-aws-light-(@= data.values.stemcell_details.os_name @)-stemcell-(@= str(data.values.stemcell_details.major_version) @)
   source:
     mirror_files:
-      - destination: s3://storage.googleapis.com/bosh-aws-light-stemcells-candidate/{{.Version}}/{{.Name}}
+      - destination: (@= storage_url("aws_light_candidate") @)/{{.Version}}/{{.Name}}
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-cpi-index.private_key))
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-cpi-index.git//candidate-aws-light/(@= data.values.stemcell_details.os_name @)
+    uri: (@= index_uri("aws_light_candidate") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1493,10 +1495,10 @@ resources:
 - name: candidate-google-light-(@= data.values.stemcell_details.os_name @)-stemcell-(@= str(data.values.stemcell_details.major_version) @)
   source:
     mirror_files:
-      - destination: s3://storage.googleapis.com/bosh-gce-light-stemcells-candidate/{{.Version}}/{{.Name}}
+      - destination: (@= storage_url("google_light_candidate") @)/{{.Version}}/{{.Name}}
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-cpi-index.private_key))
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-cpi-index.git//candidate-gcp-light/(@= data.values.stemcell_details.os_name @)
+    uri: (@= index_uri("google_light_candidate") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1512,7 +1514,7 @@ resources:
       - repositorypath: '*/stemcells.meta4'
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git//candidate/(@= data.values.stemcell_details.os_name @)
+    uri: (@= index_uri("candidate") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1526,7 +1528,7 @@ resources:
       - repositorypath: '*/stemcells.meta4'
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git//candidate/(@= data.values.stemcell_details.os_name @)-fips
+    uri: (@= index_uri("candidate", "-fips") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1547,19 +1549,19 @@ resources:
 - name: usn-log-(@= data.values.stemcell_details.os_name @)-(@= str(data.values.stemcell_details.major_version) @).x
   type: gcs-resource
   source:
-    bucket: bosh-stemcell-triggers
+    bucket: #@ storage_bucket("triggers")
     json_key: ((gcp_json_key))
-    versioned_file: (@= data.values.stemcell_details.branch @)/usn-log.json
+    versioned_file: (@= storage_prefix("triggers") @)usn-log.json
 
 - name: published-aws-light-(@= data.values.stemcell_details.os_name @)-stemcell-(@= str(data.values.stemcell_details.major_version) @)
   source:
     filters:
       - repositorypath: '*/stemcells.aws.meta4'
     mirror_files:
-      - destination: s3://storage.googleapis.com/bosh-aws-light-stemcells/{{.Version}}/{{.Name}}
+      - destination: (@= storage_url("aws_light_published") @)/{{.Version}}/{{.Name}}
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-cpi-index.private_key))
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-cpi-index.git//published/(@= data.values.stemcell_details.os_name @)
+    uri: (@= index_uri("aws_light_published") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1575,10 +1577,10 @@ resources:
     filters:
       - repositorypath: '*/stemcells.gcp.meta4'
     mirror_files:
-      - destination: s3://storage.googleapis.com/bosh-gce-light-stemcells/{{.Version}}/{{.Name}}
+      - destination: (@= storage_url("google_light_published") @)/{{.Version}}/{{.Name}}
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-cpi-index.private_key))
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-cpi-index.git//published/(@= data.values.stemcell_details.os_name @)
+    uri: (@= index_uri("google_light_published") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1594,10 +1596,10 @@ resources:
     filters:
       - repositorypath: '*/stemcells.meta4'
     mirror_files:
-      - destination: s3://storage.googleapis.com/bosh-core-stemcells/{{.Version}}/{{.Name}}
+      - destination: (@= storage_url("published") @)/{{.Version}}/{{.Name}}
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git//published/(@= data.values.stemcell_details.os_name @)
+    uri: (@= index_uri("published") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1613,10 +1615,10 @@ resources:
     filters:
       - repositorypath: '*/stemcells.meta4'
     mirror_files:
-      - destination: s3://storage.googleapis.com/bosh-core-stemcells-fips/{{.Version}}/{{.Name}}
+      - destination: (@= storage_url("published", "-fips") @)/{{.Version}}/{{.Name}}
     options:
       private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
-    uri: git+ssh://git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git//published/(@= data.values.stemcell_details.os_name @)-fips
+    uri: (@= index_uri("published", "-fips") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1653,7 +1655,7 @@ resources:
   type: metalink-repository
   source:
     mirror_files:
-    - destination: s3://storage.googleapis.com/bosh-os-images/(@= data.values.stemcell_details.branch @)/{{.Name}}
+    - destination: (@= storage_url("os_images") @)/{{.Name}}
     options:
       private_key: ((github_deploy_key_bosh-linux-stemcell-builder.private_key))
     filters:
@@ -1711,27 +1713,27 @@ resources:
 - name: usn-log
   type: gcs-resource
   source:
-    bucket: bosh-stemcell-triggers
+    bucket: #@ storage_bucket("triggers")
     json_key: ((gcp_json_key))
-    versioned_file: (@= data.values.stemcell_details.branch @)/usn-log.json
+    versioned_file: (@= storage_prefix("triggers") @)usn-log.json
     initial_content_text: ""
     initial_version: '0'
 
 - name: high-critical-unfound-usns
   type: gcs-resource
   source:
-    bucket: bosh-stemcell-triggers
+    bucket: #@ storage_bucket("triggers")
     json_key: ((gcp_json_key))
-    versioned_file: (@= data.values.stemcell_details.branch @)/high-critical-unfound/usns.json
+    versioned_file: (@= storage_prefix("triggers") @)high-critical-unfound/usns.json
     initial_content_text: ""
     initial_version: '0'
 
 - name: low-medium-unfound-usns
   type: gcs-resource
   source:
-    bucket: bosh-stemcell-triggers
+    bucket: #@ storage_bucket("triggers")
     json_key: ((gcp_json_key))
-    versioned_file: (@= data.values.stemcell_details.branch @)/low-medium-unfound/usns.json
+    versioned_file: (@= storage_prefix("triggers") @)low-medium-unfound/usns.json
     initial_content_text: ""
     initial_version: '0'
 
@@ -1739,8 +1741,8 @@ resources:
   type: gcs-resource
   source:
     json_key: ((gcp_json_key))
-    bucket: bosh-stemcell-triggers
-    versioned_file: (@= data.values.stemcell_details.branch @)/stemcell-trigger
+    bucket: #@ storage_bucket("triggers")
+    versioned_file: (@= storage_prefix("triggers") @)stemcell-trigger
     initial_content_text: ""
     initial_version: '0'
 
@@ -1792,7 +1794,7 @@ resources:
   source:
     branch: main
     private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
-    uri: git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git
+    uri: #@ index_repo("core")
 
 - name: bosh-release
   type: bosh-io-release
@@ -1878,8 +1880,8 @@ resources:
   type: gcs-resource
   source:
     json_key: ((gcp_json_key))
-    bucket: bosh-vmware-ovftool
-    regexp: (@= data.values.stemcell_details.os_short_name @)/(.*).bundle
+    bucket: #@ storage_bucket("vmware_ovftool")
+    regexp: (@= storage_prefix("vmware_ovftool") @)(.*).bundle
 
 - name: aws-light-stemcell-builder-registry-image
   type: registry-image
@@ -1896,23 +1898,23 @@ resources:
 - name: bosh-blobstore-dav
   type: s3
   source:
-    regexp: davcli-(.*)-linux-amd64
-    bucket: bosh-davcli-artifacts
+    regexp: (@= storage_prefix("davcli") @)davcli-(.*)-linux-amd64
+    bucket: #@ storage_bucket("davcli")
 
 - name: bosh-blobstore-gcs
   type: s3
   source:
-    regexp: bosh-gcscli-(.*)-linux-amd64
-    bucket: bosh-gcscli-artifacts
+    regexp: (@= storage_prefix("gcscli") @)bosh-gcscli-(.*)-linux-amd64
+    bucket: #@ storage_bucket("gcscli")
 
 - name: bosh-blobstore-s3
   type: s3
   source:
-    regexp: s3cli-(.*)-linux-amd64
-    bucket: bosh-s3cli-artifacts
+    regexp: (@= storage_prefix("s3cli") @)s3cli-(.*)-linux-amd64
+    bucket: #@ storage_bucket("s3cli")
 
 - name: bosh-blobstore-azure-storage
   type: s3
   source:
-    regexp: azure-storage-cli-(.*)-linux-amd64
-    bucket: bosh-azure-storage-cli-artifacts
+    regexp: (@= storage_prefix("azure_storage_cli") @)azure-storage-cli-(.*)-linux-amd64
+    bucket: #@ storage_bucket("azure_storage_cli")

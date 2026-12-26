@@ -19,12 +19,13 @@ run:
   path: bosh-stemcells-ci/ci/tasks/build.sh
 
 params:
-  IAAS:            replace-me
-  HYPERVISOR:      replace-me
-  OS_NAME:         replace-me
-  OS_VERSION:      replace-me
-  STEMCELL_BUCKET: replace-me
-  S3_API_ENDPOINT: s3.amazonaws.com
+  IAAS:                replace-me
+  HYPERVISOR:          replace-me
+  OS_NAME:             replace-me
+  OS_VERSION:          replace-me
+  STEMCELL_BUCKET:     replace-me
+  STEMCELL_INDEX_PATH: replace-me
+  S3_API_ENDPOINT:     replace-me
   ESM_TOKEN:
   AGENT_SUFFIX:
   GIT_USER_EMAIL:
