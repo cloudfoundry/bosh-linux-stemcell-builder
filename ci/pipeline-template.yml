@@ -1,6 +1,6 @@
 #@ load("@ytt:data", "data")
 
-#@ load("storage.star", "index_path", "index_repo", "index_uri", "storage_bucket", "storage_endpoint", "storage_endpoint_url", "storage_path", "storage_prefix", "storage_url")
+#@ load("storage.star", "index_private_key", "index_tasks_private_key", "index_tasks_uri", "index_uri", "task_index_path", "storage_bucket", "storage_endpoint", "storage_endpoint_url", "storage_path", "storage_prefix", "storage_url")
 
 #@yaml/text-templated-strings
 ---
@@ -12,7 +12,7 @@
     mirror_files:
       - destination: (@= storage_url("candidate", FIPS) @)/(@= IAAS @)/{{.Name}}
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
+      private_key: #@ index_private_key("dev", FIPS)
     filters:
       - repositorypath: "*/(@= IAAS @)-(@= HYPERVISOR @)(@= FIPS @)(@= data.values.stemcell_details.agent_suffix @).meta4"
     uri: (@= index_uri("dev", FIPS) @)/
@@ -62,7 +62,7 @@ plan:
       S3_API_ENDPOINT: #@ storage_endpoint()
       OS_VERSION: (@= data.values.stemcell_details.os_short_name @)(@= FIPS @)
       STEMCELL_BUCKET: #@ storage_path("candidate", FIPS)
-      STEMCELL_INDEX_PATH: #@ index_path("dev", FIPS)
+      STEMCELL_INDEX_PATH: #@ task_index_path("dev", FIPS)
       GIT_USER_EMAIL: (@= data.values.stemcell_details.bot_email @)
       GIT_USER_NAME: (@= data.values.stemcell_details.bot_name @)
       AGENT_SUFFIX: (@= data.values.stemcell_details.agent_suffix @)
@@ -785,11 +785,11 @@ jobs:
         - (@= storage_prefix("candidate", "-fips") @)(@= iaas.iaas @)/bosh-stemcell-%s-(@= iaas.iaas @)-(@= iaas.hypervisor @)-(@= data.values.stemcell_details.os_name @)-fips(@= data.values.stemcell_details.agent_suffix @).tgz
       #@ end
       FROM_BUCKET_NAME: #@ storage_bucket("candidate", "-fips")
-      FROM_INDEX_PATH: #@ index_path("dev", "-fips")
+      FROM_INDEX_PATH: #@ task_index_path("dev", "-fips")
       OS_NAME: ubuntu
       OS_VERSION: (@= data.values.stemcell_details.os_short_name @)-fips
       TO_BUCKET_NAME: #@ storage_bucket("candidate", "-fips")
-      TO_INDEX_PATH: #@ index_path("candidate", "-fips")
+      TO_INDEX_PATH: #@ task_index_path("candidate", "-fips")
       AWS_ENDPOINT: #@ storage_endpoint_url()
       GIT_USER_EMAIL: (@= data.values.stemcell_details.bot_email @)
       GIT_USER_NAME: (@= data.values.stemcell_details.bot_name @)
@@ -806,11 +806,11 @@ jobs:
         - (@= storage_prefix("candidate") @)(@= iaas.iaas @)/bosh-stemcell-%s-(@= iaas.iaas @)-(@= iaas.hypervisor @)-(@= data.values.stemcell_details.os_name @)(@= data.values.stemcell_details.agent_suffix @).tgz
       #@ end
       FROM_BUCKET_NAME: #@ storage_bucket("candidate")
-      FROM_INDEX_PATH: #@ index_path("dev")
+      FROM_INDEX_PATH: #@ task_index_path("dev")
       OS_NAME: ubuntu
       OS_VERSION: (@= data.values.stemcell_details.os_short_name @)
       TO_BUCKET_NAME: #@ storage_bucket("candidate")
-      TO_INDEX_PATH: #@ index_path("candidate")
+      TO_INDEX_PATH: #@ task_index_path("candidate")
       AWS_ENDPOINT: #@ storage_endpoint_url()
       GIT_USER_EMAIL: (@= data.values.stemcell_details.bot_email @)
       GIT_USER_NAME: (@= data.values.stemcell_details.bot_name @)
@@ -1481,7 +1481,7 @@ resources:
     mirror_files:
       - destination: (@= storage_url("aws_light_candidate") @)/{{.Version}}/{{.Name}}
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-cpi-index.private_key))
+      private_key: #@ index_private_key("aws_light_candidate")
     uri: (@= index_uri("aws_light_candidate") @)
     url_handlers:
       - include:
@@ -1497,7 +1497,7 @@ resources:
     mirror_files:
       - destination: (@= storage_url("google_light_candidate") @)/{{.Version}}/{{.Name}}
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-cpi-index.private_key))
+      private_key: #@ index_private_key("google_light_candidate")
     uri: (@= index_uri("google_light_candidate") @)
     url_handlers:
       - include:
@@ -1513,7 +1513,7 @@ resources:
     filters:
       - repositorypath: '*/stemcells.meta4'
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
+      private_key: #@ index_private_key("candidate")
     uri: (@= index_uri("candidate") @)
     url_handlers:
       - include:
@@ -1527,7 +1527,7 @@ resources:
     filters:
       - repositorypath: '*/stemcells.meta4'
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
+      private_key: #@ index_private_key("candidate", "-fips")
     uri: (@= index_uri("candidate", "-fips") @)
     url_handlers:
       - include:
@@ -1560,7 +1560,7 @@ resources:
     mirror_files:
       - destination: (@= storage_url("aws_light_published") @)/{{.Version}}/{{.Name}}
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-cpi-index.private_key))
+      private_key: #@ index_private_key("aws_light_published")
     uri: (@= index_uri("aws_light_published") @)
     url_handlers:
       - include:
@@ -1579,7 +1579,7 @@ resources:
     mirror_files:
       - destination: (@= storage_url("google_light_published") @)/{{.Version}}/{{.Name}}
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-cpi-index.private_key))
+      private_key: #@ index_private_key("google_light_published")
     uri: (@= index_uri("google_light_published") @)
     url_handlers:
       - include:
@@ -1598,7 +1598,7 @@ resources:
     mirror_files:
       - destination: (@= storage_url("published") @)/{{.Version}}/{{.Name}}
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
+      private_key: #@ index_private_key("published")
     uri: (@= index_uri("published") @)
     url_handlers:
       - include:
@@ -1617,7 +1617,7 @@ resources:
     mirror_files:
       - destination: (@= storage_url("published", "-fips") @)/{{.Version}}/{{.Name}}
     options:
-      private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
+      private_key: #@ index_private_key("published", "-fips")
     uri: (@= index_uri("published", "-fips") @)
     url_handlers:
       - include:
@@ -1793,8 +1793,8 @@ resources:
   type: git
   source:
     branch: main
-    private_key: ((github_deploy_key_bosh-io-stemcells-core-index.private_key))
-    uri: #@ index_repo("core")
+    private_key: #@ index_tasks_private_key()
+    uri: #@ index_tasks_uri()
 
 - name: bosh-release
   type: bosh-io-release

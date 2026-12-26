@@ -99,10 +99,18 @@ storage:
 
   #! bosh.io metalink index. A location is a repo and a directory inside it;
   #! the version directories go below it. Same placeholders as above.
+  #! deploy_key is the CredHub name of the repo's SSH deploy key.
   index:
+    #! The repo the build and copy tasks clone (stemcells-index). Every index
+    #! path passed to a task must be in this repo, or rendering fails.
+    tasks_repo: core
     repos:
-      core: git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git
-      cpi: git@github.com:cloudfoundry/bosh-io-stemcells-cpi-index.git
+      core:
+        uri: git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git
+        deploy_key: github_deploy_key_bosh-io-stemcells-core-index
+      cpi:
+        uri: git@github.com:cloudfoundry/bosh-io-stemcells-cpi-index.git
+        deploy_key: github_deploy_key_bosh-io-stemcells-cpi-index
     locations:
       dev:
         repo: core
