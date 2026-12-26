@@ -31,7 +31,7 @@ def storage_bucket(name):
 end
 
 def storage_prefix(name):
-  return _expand(_location(name).prefix)
+  return _expand(getattr(_location(name), "prefix", ""))
 end
 
 def storage_path(name):

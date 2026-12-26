@@ -275,9 +275,10 @@ scripts never name a bucket; they get it from that file through the helpers in
 [ci/storage.star](ci/storage.star). To move an artifact, change it there.
 
 - A storage location is a `bucket` and a `prefix` (a folder inside the bucket,
-  `""` for the top). An index location is a `repo` and a `path` inside it.
-  Index paths passed to tasks must be in `index.tasks_repo`, the repo the
-  tasks clone; rendering fails otherwise.
+  `""` for the top; omitted for buckets owned by other projects).
+- An index location is a `repo` and a `path` inside it. Index paths passed to
+  tasks must be in `index.tasks_repo`, the repo the tasks clone; rendering
+  fails otherwise.
 - Write line names as placeholders (`<os_name>`, `<os_short_name>`,
   `<branch>`), never literally. They are filled in from
   [ci/pipeline-vars.yml](ci/pipeline-vars.yml), so the file can be merged

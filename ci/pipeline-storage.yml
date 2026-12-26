@@ -83,19 +83,16 @@ storage:
       bucket: bosh-vmware-ovftool
       prefix: <os_short_name>/
 
-    #! Inputs owned by other projects (AWS S3).
+    #! Inputs owned by other projects (AWS S3). Their layout is not ours to
+    #! change, so they have no prefix.
     davcli:
       bucket: bosh-davcli-artifacts
-      prefix: ""
     gcscli:
       bucket: bosh-gcscli-artifacts
-      prefix: ""
     s3cli:
       bucket: bosh-s3cli-artifacts
-      prefix: ""
     azure_storage_cli:
       bucket: bosh-azure-storage-cli-artifacts
-      prefix: ""
 
   #! bosh.io metalink index. A location is a repo and a directory inside it;
   #! the version directories go below it. Same placeholders as above.

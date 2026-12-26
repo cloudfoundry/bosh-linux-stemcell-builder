@@ -1900,23 +1900,23 @@ resources:
 - name: bosh-blobstore-dav
   type: s3
   source:
-    regexp: (@= storage_prefix("davcli") @)davcli-(.*)-linux-amd64
+    regexp: davcli-(.*)-linux-amd64
     bucket: #@ storage_bucket("davcli")
 
 - name: bosh-blobstore-gcs
   type: s3
   source:
-    regexp: (@= storage_prefix("gcscli") @)bosh-gcscli-(.*)-linux-amd64
+    regexp: bosh-gcscli-(.*)-linux-amd64
     bucket: #@ storage_bucket("gcscli")
 
 - name: bosh-blobstore-s3
   type: s3
   source:
-    regexp: (@= storage_prefix("s3cli") @)s3cli-(.*)-linux-amd64
+    regexp: s3cli-(.*)-linux-amd64
     bucket: #@ storage_bucket("s3cli")
 
 - name: bosh-blobstore-azure-storage
   type: s3
   source:
-    regexp: (@= storage_prefix("azure_storage_cli") @)azure-storage-cli-(.*)-linux-amd64
+    regexp: azure-storage-cli-(.*)-linux-amd64
     bucket: #@ storage_bucket("azure_storage_cli")
