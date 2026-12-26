@@ -6,16 +6,17 @@
 ---
 
 #@ def metalink_resource(IAAS, HYPERVISOR, FIPS=""):
+#@ fips = FIPS.replace("-", "_")
   name: (@= IAAS @)-(@= HYPERVISOR @)(@= FIPS @)
   type: metalink-repository
   source:
     mirror_files:
-      - destination: (@= storage_url("candidate", FIPS) @)/(@= IAAS @)/{{.Name}}
+      - destination: (@= storage_url("candidate" + fips) @)/(@= IAAS @)/{{.Name}}
     options:
-      private_key: #@ index_private_key("dev", FIPS)
+      private_key: #@ index_private_key("dev" + fips)
     filters:
       - repositorypath: "*/(@= IAAS @)-(@= HYPERVISOR @)(@= FIPS @)(@= data.values.stemcell_details.agent_suffix @).meta4"
-    uri: (@= index_uri("dev", FIPS) @)/
+    uri: (@= index_uri("dev" + fips) @)/
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -29,6 +30,7 @@
 ---
 
 #@ def build_stemcell(IAAS, HYPERVISOR, FIPS=""):
+#@ fips = FIPS.replace("-", "_")
 name: build-(@= IAAS @)-(@= HYPERVISOR @)(@= FIPS @)
 serial: true
 plan:
@@ -61,8 +63,8 @@ plan:
       OS_NAME: ubuntu
       S3_API_ENDPOINT: #@ storage_endpoint()
       OS_VERSION: (@= data.values.stemcell_details.os_short_name @)(@= FIPS @)
-      STEMCELL_BUCKET: #@ storage_path("candidate", FIPS)
-      STEMCELL_INDEX_PATH: #@ task_index_path("dev", FIPS)
+      STEMCELL_BUCKET: #@ storage_path("candidate" + fips)
+      STEMCELL_INDEX_PATH: #@ task_index_path("dev" + fips)
       GIT_USER_EMAIL: (@= data.values.stemcell_details.bot_email @)
       GIT_USER_NAME: (@= data.values.stemcell_details.bot_name @)
       AGENT_SUFFIX: (@= data.values.stemcell_details.agent_suffix @)
@@ -782,14 +784,14 @@ jobs:
       COMMIT_PREFIX: candidate
       COPY_KEYS:
       #@ for iaas in data.values.stemcell_details.include_fips_iaas:
-        - (@= storage_prefix("candidate", "-fips") @)(@= iaas.iaas @)/bosh-stemcell-%s-(@= iaas.iaas @)-(@= iaas.hypervisor @)-(@= data.values.stemcell_details.os_name @)-fips(@= data.values.stemcell_details.agent_suffix @).tgz
+        - (@= storage_prefix("candidate_fips") @)(@= iaas.iaas @)/bosh-stemcell-%s-(@= iaas.iaas @)-(@= iaas.hypervisor @)-(@= data.values.stemcell_details.os_name @)-fips(@= data.values.stemcell_details.agent_suffix @).tgz
       #@ end
-      FROM_BUCKET_NAME: #@ storage_bucket("candidate", "-fips")
-      FROM_INDEX_PATH: #@ task_index_path("dev", "-fips")
+      FROM_BUCKET_NAME: #@ storage_bucket("candidate_fips")
+      FROM_INDEX_PATH: #@ task_index_path("dev_fips")
       OS_NAME: ubuntu
       OS_VERSION: (@= data.values.stemcell_details.os_short_name @)-fips
-      TO_BUCKET_NAME: #@ storage_bucket("candidate", "-fips")
-      TO_INDEX_PATH: #@ task_index_path("candidate", "-fips")
+      TO_BUCKET_NAME: #@ storage_bucket("candidate_fips")
+      TO_INDEX_PATH: #@ task_index_path("candidate_fips")
       AWS_ENDPOINT: #@ storage_endpoint_url()
       GIT_USER_EMAIL: (@= data.values.stemcell_details.bot_email @)
       GIT_USER_NAME: (@= data.values.stemcell_details.bot_name @)
@@ -1527,8 +1529,8 @@ resources:
     filters:
       - repositorypath: '*/stemcells.meta4'
     options:
-      private_key: #@ index_private_key("candidate", "-fips")
-    uri: (@= index_uri("candidate", "-fips") @)
+      private_key: #@ index_private_key("candidate_fips")
+    uri: (@= index_uri("candidate_fips") @)
     url_handlers:
       - include:
           - (s3|https)://.*
@@ -1615,10 +1617,10 @@ resources:
     filters:
       - repositorypath: '*/stemcells.meta4'
     mirror_files:
-      - destination: (@= storage_url("published", "-fips") @)/{{.Version}}/{{.Name}}
+      - destination: (@= storage_url("published_fips") @)/{{.Version}}/{{.Name}}
     options:
-      private_key: #@ index_private_key("published", "-fips")
-    uri: (@= index_uri("published", "-fips") @)
+      private_key: #@ index_private_key("published_fips")
+    uri: (@= index_uri("published_fips") @)
     url_handlers:
       - include:
           - (s3|https)://.*
