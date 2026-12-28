@@ -10,10 +10,19 @@ add_on_exit "umount $chroot/sys"
 
 # check if current git branch is a tag and use snapshot date from the last commit message in that tag
 if [ -n "${BUILD_TIME:-}" ]; then
+  # Only the snapshot serves indexes, so it alone decides the package versions.
+  # apt checks each .deb against those indexes, so any mirror can serve the files.
+  snapshot="http://snapshot.ubuntu.com/ubuntu/${BUILD_TIME}"
+  {
+    printf '%s\ttype:index\n' "$snapshot"
+    printf '%s\ttype:deb\tpriority:1\n' http://archive.ubuntu.com/ubuntu
+    printf '%s\ttype:deb\tpriority:2\n' "$snapshot"
+  } > "$chroot/etc/apt/build-mirrors.txt"
+
   cat > "$chroot/etc/apt/sources.list" <<EOS
-  deb http://snapshot.ubuntu.com/ubuntu/${BUILD_TIME} $DISTRIB_CODENAME main universe multiverse
-  deb http://snapshot.ubuntu.com/ubuntu/${BUILD_TIME} $DISTRIB_CODENAME-updates main universe multiverse
-  deb http://snapshot.ubuntu.com/ubuntu/${BUILD_TIME} $DISTRIB_CODENAME-security main universe multiverse
+  deb mirror+file:/etc/apt/build-mirrors.txt $DISTRIB_CODENAME main universe multiverse
+  deb mirror+file:/etc/apt/build-mirrors.txt $DISTRIB_CODENAME-updates main universe multiverse
+  deb mirror+file:/etc/apt/build-mirrors.txt $DISTRIB_CODENAME-security main universe multiverse
 EOS
 else
   cat > "$chroot/etc/apt/sources.list" <<EOS
