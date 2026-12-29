@@ -53,7 +53,8 @@ describe "FIPS Stemcell", os_image: true do
     dpkg_list_packages = "dpkg --get-selections | cut -f1 | sed -E '#{linux_version_regex}'"
     # TODO: maby we can use awk "dpkg --get-selections | awk '!/linux-(.+)-([0-9]+.+)/&&/linux/{print $1}'"
 
-    let(:dpkg_list_ubuntu) { File.readlines(spec_asset("dpkg-list-ubuntu.txt")).map(&:chop) }
+    # base_fips_apt reinstalls these from the FIPS pocket, where dpkg reports them arch-qualified
+    let(:dpkg_list_ubuntu) { File.readlines(spec_asset("dpkg-list-ubuntu.txt")).map(&:chop) - %w[libgcrypt20-dev libgpg-error-dev] }
     let(:dpkg_list_fips_ubuntu) { File.readlines(spec_asset("dpkg-list-ubuntu-fips.txt")).map(&:chop) }
     let(:dpkg_list_aws_fips_ubuntu) { File.readlines(spec_asset("dpkg-list-ubuntu-aws-fips.txt")).map(&:chop) }
     let(:dpkg_list_google_ubuntu) { File.readlines(spec_asset("dpkg-list-ubuntu-google-additions.txt")).map(&:chop) }
