@@ -1,22 +1,22 @@
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
   <file name="ubuntu-noble.tgz">
-    <hash type="sha-512">fb815623b0f84f2d8421613364e0daee694f9b10090d864cb5b3eb36a3de39b74c30c48a0d358ce291456a21d33fc6927514715048fed5efc036d39c0e421718</hash>
-    <hash type="sha-256">9afb9afef9d5b3054b77ad9bbade3fc45658ed57786e93a79f1d198ce5dbb98f</hash>
-    <hash type="sha-1">11739a19514a66fd87f24ad709eb35370795f9eb</hash>
-    <hash type="md5">57da78c3d5de6959ccec8ac01efdc0bf</hash>
-    <size>374901043</size>
+    <hash type="sha-512">ae599b517db489fea38c55547f9fbe2790b36be2a9f5f14eafc310d6f0e2ed169354e77cdf2c8a08c522160df0341cd0accfcff2907fbc483fe97066a75b002f</hash>
+    <hash type="sha-256">31129a1168a11bebf9bb9f5158e08e41a43baab55fccc6045a99ac2b743adbfd</hash>
+    <hash type="sha-1">97aab1c1d309249602c864916e08634eddac7ce0</hash>
+    <hash type="md5">c1a4a5f7bb0959335052aed19ce63934</hash>
+    <size>374921976</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-noble-arm64/ubuntu-noble.tgz</url>
-    <version>15.0.0</version>
+    <version>16.0.0</version>
   </file>
   <file name="usn-log.json">
-    <hash type="sha-512">4cda0059c0236929e2b01beb4676590fb63c91d49c518aa3aedbb04cb800fa0f6ce9eb7f25ff614da830c07bc9a6677f5ec2abf3d605a8030e2ce4c1d944392d</hash>
-    <hash type="sha-256">fe85e441ceecd65a1e9cae935566d8855ff31c0581894becee99a68a783203c3</hash>
-    <hash type="sha-1">484820bb3628ddbdf55bb5de16fb1f0c3d9798d8</hash>
-    <hash type="md5">ad7fcf8c46ec67f7e99d3c6d7883bbbc</hash>
-    <size>1276</size>
+    <hash type="sha-512">f04653b120b7a32e48a9213dc1896aa957c64b5be93e82ca4232d36031221c7b295d08579bf6dc36b62cabbf87ab3b04aa1ad9784d17e58b28b9ca4c9ca20efa</hash>
+    <hash type="sha-256">80095dacd8d37c46ef267ea6823705fea8a783b4aa22d73f4711e0f008e2c665</hash>
+    <hash type="sha-1">dfa1546d64f88e9b444be9c277b37f63c20fe388</hash>
+    <hash type="md5">9ed8aeb70ceb4c93011bb6829c967666</hash>
+    <size>2637</size>
     <url>https://storage.googleapis.com/bosh-os-images/ubuntu-noble-arm64/usn-log.json</url>
-    <version>15.0.0</version>
+    <version>16.0.0</version>
   </file>
   <generator>metalink-repository-resource/0.0.0</generator>
-  <published>2026-12-29T07:32:33.043804346Z</published>
+  <published>2026-12-30T19:14:55.215670052Z</published>
 </metalink>
