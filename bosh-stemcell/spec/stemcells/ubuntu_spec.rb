@@ -71,8 +71,7 @@ describe "Ubuntu 24.04 stemcell image", stemcell_image: true do
       its(:content) { should match 'set default="0"' }
       its(:content) { should match " selinux=0" }
       its(:content) { should match " cgroup_enable=memory swapaccount=1" }
-      its(:content) { should match " console=ttyS0,115200n8" }
-      its(:content) { should match " earlyprintk=ttyS0 rootdelay=300" }
+      its(:content) { should match " rootdelay=300" }
       its(:content) { should match " apparmor=1 security=apparmor" }
 
       it("should set the grub menu password (stig: V-38585)") { expect(subject.content).to match(/password_pbkdf2 vcap/) }
@@ -80,6 +79,31 @@ describe "Ubuntu 24.04 stemcell image", stemcell_image: true do
       it("should be owned by root (stig: V-38579)") { expect(subject).to be_owned_by("root") }
       it("should be grouped into root (stig: V-38581)") { expect(subject.group).to eq("root") }
       it("audits processes that start prior to auditd (CIS-8.1.3)") { expect(subject.content).to match " audit=1" }
+    end
+
+    describe "serial console" do
+      let(:kernel_cmdline_entries) do
+        entries = file("/boot/efi/EFI/grub/grub.cfg").content.lines.grep(/^\s*linux\s+/).map(&:split)
+        expect(entries).not_to be_empty
+        entries
+      end
+
+      shared_examples "boots with the default serial console (ttyS0)" do
+        it "passes ttyS0 and earlyprintk on every kernel boot entry" do
+          kernel_cmdline_entries.each do |args|
+            expect(args).to include("console=ttyS0,115200n8", "earlyprintk=ttyS0")
+            expect(args).not_to include(a_string_matching(/\A(console=ttyAMA0|earlycon)\b/))
+          end
+        end
+      end
+
+      context "on amd64", exclude_on_arm64: true do
+        it_behaves_like "boots with the default serial console (ttyS0)"
+      end
+
+      context "on non-Azure arm64", exclude_on_amd64: true, exclude_on_azure: true do
+        it_behaves_like "boots with the default serial console (ttyS0)"
+      end
     end
 
     context "for default kernel", exclude_on_fips: true do
