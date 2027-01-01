@@ -42,6 +42,22 @@ module Bosh::Stemcell
       expect(infrastructure.additional_cloud_properties).to eq({})
     end
 
+    describe "#additional_cloud_properties_for" do
+      it "falls back to additional_cloud_properties" do
+        infrastructure = Infrastructure::Base.new(
+          name: "foo",
+          hypervisor: "xen",
+          default_disk_size: 1024,
+          disk_formats: [],
+          stemcell_formats: []
+        )
+        allow(infrastructure).to receive(:additional_cloud_properties).and_return({"key" => "value"})
+
+        expect(infrastructure.additional_cloud_properties_for("amd64")).to eq({"key" => "value"})
+        expect(infrastructure.additional_cloud_properties_for("arm64")).to eq({"key" => "value"})
+      end
+    end
+
     describe "#architecture_name" do
       subject(:infrastructure) do
         Infrastructure::Base.new(
@@ -240,15 +256,30 @@ module Bosh::Stemcell
 
     it { should eq Infrastructure.for("azure") }
 
-    it "has azure specific additional cloud properties" do
-      expect(subject.additional_cloud_properties).to eq({
+    let(:base_cloud_properties) do
+      {
         "root_device_name" => "/dev/sda1",
         "generation" => "gen2",
         "accelerated_networking" => true,
-        "hibernation" => true,
         "disk_controller_types" => ["scsi", "nvme"],
         "security_type" => "TrustedLaunchSupported"
-      })
+      }
+    end
+
+    it "has azure specific additional cloud properties" do
+      expect(subject.additional_cloud_properties).to eq(base_cloud_properties)
+    end
+
+    describe "#additional_cloud_properties_for" do
+      it "enables hibernation for amd64" do
+        expect(subject.additional_cloud_properties_for("amd64"))
+          .to eq(base_cloud_properties.merge("hibernation" => true))
+      end
+
+      it "omits hibernation for arm64" do
+        expect(subject.additional_cloud_properties_for("arm64"))
+          .to eq(base_cloud_properties)
+      end
     end
   end
 end

@@ -64,7 +64,7 @@ module Bosh
           "os_type" => "linux",
           "os_distro" => definition.operating_system.name,
           "architecture" => architecture
-        }.merge(infrastructure.additional_cloud_properties)
+        }.merge(infrastructure.additional_cloud_properties_for(definition.architecture))
       end
 
       def create_tarball(disk_format)

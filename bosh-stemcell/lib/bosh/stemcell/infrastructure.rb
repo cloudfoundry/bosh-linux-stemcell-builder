@@ -46,6 +46,10 @@ module Bosh::Stemcell
         {}
       end
 
+      def additional_cloud_properties_for(_architecture)
+        additional_cloud_properties
+      end
+
       # Maps the BOSH/Debian architecture to the value recorded as
       # cloud_properties.architecture in stemcell.MF, which CPIs consume unchanged.
       # Raises for an unmapped architecture; override where a CPI expects another spelling.
@@ -235,10 +239,14 @@ module Bosh::Stemcell
           "root_device_name" => "/dev/sda1",
           "generation" => "gen2",
           "accelerated_networking" => true,
-          "hibernation" => true,
           "disk_controller_types" => ["scsi", "nvme"],
           "security_type" => "TrustedLaunchSupported"
         }
+      end
+
+      # Azure hibernation is only supported on selected x64 VM series.
+      def additional_cloud_properties_for(architecture)
+        (architecture == "amd64") ? super.merge("hibernation" => true) : super
       end
     end
   end
