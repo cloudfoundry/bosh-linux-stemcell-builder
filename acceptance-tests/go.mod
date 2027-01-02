@@ -5,7 +5,7 @@ go 1.26.12
 require (
 	github.com/cloudfoundry/bosh-utils v0.0.683
 	github.com/onsi/ginkgo/v2 v2.36.0
-	github.com/onsi/gomega v1.47.5
+	github.com/onsi/gomega v1.47.8
 	gopkg.in/yaml.v2 v2.4.0
 )
 
