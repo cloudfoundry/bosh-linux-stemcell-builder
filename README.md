@@ -267,21 +267,41 @@ docker build \
 
 ## CI Infrastructure
 
-### Docker Images and VMware ovftool
+### Storage Locations
 
-When creating a new LTS stemcell you will need to create a folder and upload
-the appropriate ovftool to the GCP bucket `bosh-vmware-ovftool`:
+Every bucket and bosh.io index location the pipeline uses is defined in
+[ci/pipeline-storage.yml](ci/pipeline-storage.yml). The template and the task
+scripts never name a bucket; they get it from that file through the helpers in
+[ci/storage.star](ci/storage.star). To move an artifact, change it there.
+
+- A storage location is a `bucket` and a `prefix` (a folder inside the bucket,
+  `""` for the top; omitted for buckets owned by other projects).
+- An index location is a `repo` and a `path` inside it. Index paths passed to
+  tasks must be in `index.tasks_repo`, the repo the tasks clone; rendering
+  fails otherwise.
+- Write line names as placeholders (`<os_name>`, `<os_short_name>`,
+  `<branch>`), never literally. They are filled in from
+  [ci/pipeline-vars.yml](ci/pipeline-vars.yml), so the file can be merged
+  forward between line branches unchanged.
+- FIPS jobs use the location with a `_fips` suffix, e.g. `candidate_fips`
+  instead of `candidate`.
+
+To list every location as it resolves on the current branch:
 
 ```shell
-gsutil cp MY_OVFTOOL_FILE gs://bosh-vmware-ovftool/MY_OS/
+ytt -f ci/storage-locations.yml -f ci/pipeline-vars.yml -f ci/pipeline-storage.yml -f ci/storage.star
 ```
 
-Example:
+### Docker Images and VMware ovftool
+
+When creating a new LTS stemcell you will need to upload the appropriate
+ovftool to the `vmware_ovftool` location, a folder per OS in the GCS bucket
+`bosh-vmware-ovftool`:
 
 ```shell
 export short_name="jammy"
 
-gsutil cp VMware-ovftool-4.4.3-18663434-lin.x86_64.bundle gs://bosh-vmware-ovftool/${short_name}/
+gcloud storage cp VMware-ovftool-4.4.3-18663434-lin.x86_64.bundle gs://bosh-vmware-ovftool/${short_name}/
 ```
 
 ### GCP
@@ -290,47 +310,56 @@ The stemcell pipelines currently run on a Concourse instance configured here:
 
 - https://github.com/cloudfoundry/concourse-infra-for-fiwg
 
-Concourse publishes its artifacts to GCS.
+Concourse publishes its artifacts to GCS. The buckets below must match
+[ci/pipeline-storage.yml](ci/pipeline-storage.yml). The commands use
+`gcloud storage` from the [gcloud CLI](https://cloud.google.com/sdk/docs/install)
+(`gsutil` is legacy).
 
 #### Create Buckets
 
 ```shell
 export gcp_region="europe-west4"
+export gcp_candidate_region="europe-west2" # all *-candidate buckets
 
-gsutil mb -l "${gcp_region}"  gs://bosh-aws-light-stemcells
-gsutil mb -l "${gcp_region}"  gs://bosh-aws-light-stemcells-candidate
+gcloud storage buckets create gs://bosh-aws-light-stemcells --location="${gcp_region}"
+gcloud storage buckets create gs://bosh-aws-light-stemcells-candidate --location="${gcp_candidate_region}"
 
-gsutil mb -l "${gcp_region}"  gs://bosh-gce-light-stemcell-ci-terraform-state
+gcloud storage buckets create gs://bosh-gce-light-stemcell-ci-terraform-state --location="${gcp_region}"
 
-gsutil mb -l "${gcp_region}"  gs://bosh-gce-light-stemcells
-gsutil mb -l "${gcp_region}"  gs://bosh-gce-light-stemcells-candidate
-gsutil mb -l "${gcp_region}"  gs://bosh-gce-raw-stemcells-new
+gcloud storage buckets create gs://bosh-gce-light-stemcells --location="${gcp_region}"
+gcloud storage buckets create gs://bosh-gce-light-stemcells-candidate --location="${gcp_candidate_region}"
+gcloud storage buckets create gs://bosh-gce-raw-stemcells-new --location="${gcp_region}"
 
-gsutil mb -l "${gcp_region}"  gs://bosh-core-stemcells
-gsutil mb -l "${gcp_region}"  gs://bosh-core-stemcells-candidate
-gsutil mb -l "${gcp_region}"  gs://bosh-os-images
-gsutil mb -l "${gcp_region}"  gs://bosh-stemcell-triggers
+gcloud storage buckets create gs://bosh-core-stemcells --location="${gcp_region}"
+gcloud storage buckets create gs://bosh-core-stemcells-candidate --location="${gcp_candidate_region}"
+gcloud storage buckets create gs://bosh-core-stemcells-fips --location="${gcp_region}"
+gcloud storage buckets create gs://bosh-core-stemcells-candidate-fips --location="${gcp_candidate_region}"
+gcloud storage buckets create gs://bosh-os-images --location="${gcp_region}"
+gcloud storage buckets create gs://bosh-stemcell-triggers --location="${gcp_region}"
+gcloud storage buckets create gs://bosh-vmware-ovftool --location="${gcp_region}"
 ```
 
 #### Make Buckets Publicly Readable
 
+The FIPS buckets stay private, see [docs/fips.md](docs/fips.md).
+
 ```shell
-gsutil iam ch allUsers:objectViewer gs://bosh-os-images
+gcloud storage buckets add-iam-policy-binding gs://bosh-os-images --member=allUsers --role=roles/storage.objectViewer
 
-gsutil iam ch allUsers:objectViewer gs://bosh-core-stemcell
-gsutil iam ch allUsers:objectViewer gs://bosh-core-stemcells-candidate
+gcloud storage buckets add-iam-policy-binding gs://bosh-core-stemcells --member=allUsers --role=roles/storage.objectViewer
+gcloud storage buckets add-iam-policy-binding gs://bosh-core-stemcells-candidate --member=allUsers --role=roles/storage.objectViewer
 
-gsutil iam ch allUsers:objectViewer gs://bosh-aws-light-stemcells
-gsutil iam ch allUsers:objectViewer gs://bosh-aws-light-stemcells-candidate
+gcloud storage buckets add-iam-policy-binding gs://bosh-aws-light-stemcells --member=allUsers --role=roles/storage.objectViewer
+gcloud storage buckets add-iam-policy-binding gs://bosh-aws-light-stemcells-candidate --member=allUsers --role=roles/storage.objectViewer
 
-gsutil iam ch allUsers:objectViewer gs://bosh-gce-light-stemcells
-gsutil iam ch allUsers:objectViewer gs://bosh-gce-light-stemcells-candidate
+gcloud storage buckets add-iam-policy-binding gs://bosh-gce-light-stemcells --member=allUsers --role=roles/storage.objectViewer
+gcloud storage buckets add-iam-policy-binding gs://bosh-gce-light-stemcells-candidate --member=allUsers --role=roles/storage.objectViewer
 ```
 
 #### Set Versioning
 
 ```shell
-gsutil versioning set on gs://bosh-stemcell-triggers
+gcloud storage buckets update gs://bosh-stemcell-triggers --versioning
 ```
 
 #### Configure Firewall
@@ -370,20 +399,7 @@ gcloud compute networks subnets create --network default \
 
 ### AWS
 
-Concourse will want to publish its artifacts. Create IAM users with the
-appropriate policy files:
-
-- For stemcells: use the [bosh-core-stemcells IAM policy](ci/bosh-core-stemcells_iam.json).
-  Create buckets for stemcells, then give them a public-read policy.
-- For OS images: use the [bosh-os-images IAM policy](ci/bosh-os-images_iam.json).
-  Create buckets for OS images, then give them a public-read policy.
-
-### OS Images Pipeline Migration
-
-When switching from the old pipeline to the new one, don't forget to:
-
-* update `pipeline.yml` and change the bucket from `bosh-os-images-dev` to
-  whatever the public bucket should be
-* update the tasks YAML to point to tasks in the `os-images` directory
-* rename this directory from `new`
-
+AWS is only used for the light AWS stemcells: the AMIs are published with the
+`aws_publish_*` credentials from CredHub, and the test environment keeps its
+Terraform state in the S3 bucket `bosh-aws-light-terraform` (location
+`aws_light_terraform_state`). Stemcells and OS images are published to GCS.

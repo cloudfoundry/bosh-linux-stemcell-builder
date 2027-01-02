@@ -1,0 +1,144 @@
+#@data/values
+---
+#! Single source of truth for where this pipeline reads and writes artifacts.
+#! Templates use the helpers in storage.star, never bucket names directly.
+#! See "Storage Locations" in the README.
+#!
+#! Each location is a bucket and a folder inside it:
+#!   bucket: bosh-core-stemcells-fips
+#!   prefix: <os_name>/       ->  bosh-core-stemcells-fips/ubuntu-noble/...
+#! An empty prefix ("") means the top of the bucket.
+#!
+#! Write the line name as a placeholder, never literally. This file is merged
+#! forward (jammy -> noble -> resolute), so "ubuntu-noble/" would end up in
+#! resolute too. Placeholders are filled in from pipeline-vars.yml:
+#!   <os_name>        ubuntu-noble
+#!   <os_short_name>  noble
+#!   <branch>         ubuntu-noble
+#!
+#! FIPS jobs use the location with a "_fips" suffix, e.g. candidate_fips
+#! instead of candidate.
+#@overlay/match missing_ok=True
+storage:
+  #! S3-compatible API host for the stemcell buckets.
+  endpoint: storage.googleapis.com
+
+  locations:
+    #! Heavy stemcells: candidate/ is the per-build upload, published/ is what bosh.io serves.
+    candidate:
+      bucket: bosh-core-stemcells-candidate
+      prefix: ""
+    candidate_fips:
+      bucket: bosh-core-stemcells-candidate-fips
+      prefix: ""
+    published:
+      bucket: bosh-core-stemcells
+      prefix: ""
+    published_fips:
+      bucket: bosh-core-stemcells-fips
+      prefix: ""
+
+    #! Light stemcells.
+    aws_light_candidate:
+      bucket: bosh-aws-light-stemcells-candidate
+      prefix: ""
+    aws_light_published:
+      bucket: bosh-aws-light-stemcells
+      prefix: ""
+    google_light_candidate:
+      bucket: bosh-gce-light-stemcells-candidate
+      prefix: ""
+    google_light_published:
+      bucket: bosh-gce-light-stemcells
+      prefix: ""
+    #! Raw disk images the GCE light stemcells are created from.
+    google_raw:
+      bucket: bosh-gce-raw-stemcells-new
+      prefix: ""
+
+    #! OS image tarballs.
+    os_images:
+      bucket: bosh-os-images
+      prefix: <branch>/
+    os_images_arm64:
+      bucket: bosh-os-images
+      prefix: <branch>-arm64/
+
+    #! CI state, not published.
+    triggers:
+      bucket: bosh-stemcell-triggers
+      prefix: <branch>/
+    aws_light_terraform_state:
+      bucket: bosh-aws-light-terraform
+      prefix: state/
+    google_light_terraform_state:
+      bucket: bosh-gce-light-stemcell-ci-terraform-state
+      prefix: stemcell-ci-terraform/
+    aws_cpi_dev_artifacts:
+      bucket: bosh-aws-cpi-pipeline
+      prefix: ""
+
+    #! Installers the os-image build needs, one folder per OS.
+    vmware_ovftool:
+      bucket: bosh-vmware-ovftool
+      prefix: <os_short_name>/
+
+    #! Inputs owned by other projects (AWS S3). Their layout is not ours to
+    #! change, so they have no prefix.
+    davcli:
+      bucket: bosh-davcli-artifacts
+    gcscli:
+      bucket: bosh-gcscli-artifacts
+    s3cli:
+      bucket: bosh-s3cli-artifacts
+    azure_storage_cli:
+      bucket: bosh-azure-storage-cli-artifacts
+
+  #! bosh.io metalink index. A location is a repo and a directory inside it;
+  #! the version directories go below it. Same placeholders as above.
+  #! deploy_key is the CredHub name of the repo's SSH deploy key.
+  index:
+    #! The repo the build and copy tasks clone (stemcells-index). Every index
+    #! path passed to a task must be in this repo, or rendering fails.
+    tasks_repo: core
+    repos:
+      core:
+        uri: git@github.com:cloudfoundry/bosh-io-stemcells-core-index.git
+        deploy_key: github_deploy_key_bosh-io-stemcells-core-index
+      cpi:
+        uri: git@github.com:cloudfoundry/bosh-io-stemcells-cpi-index.git
+        deploy_key: github_deploy_key_bosh-io-stemcells-cpi-index
+    locations:
+      dev:
+        repo: core
+        path: dev/<os_name>
+      dev_fips:
+        repo: core
+        path: dev/<os_name>-fips
+      dev_arm64:
+        repo: core
+        path: dev-arm64/<os_name>
+      candidate:
+        repo: core
+        path: candidate/<os_name>
+      candidate_fips:
+        repo: core
+        path: candidate/<os_name>-fips
+      published:
+        repo: core
+        path: published/<os_name>
+      published_fips:
+        repo: core
+        path: published/<os_name>-fips
+      aws_light_candidate:
+        repo: cpi
+        path: candidate-aws-light/<os_name>
+      google_light_candidate:
+        repo: cpi
+        path: candidate-gcp-light/<os_name>
+      aws_light_published:
+        repo: cpi
+        path: published/<os_name>
+      google_light_published:
+        repo: cpi
+        path: published/<os_name>

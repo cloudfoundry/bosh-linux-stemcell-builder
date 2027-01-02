@@ -12,8 +12,8 @@ fi
 
 function check_param() {
   local name=$1
-  local value=$(eval echo '$'$name)
-  if [ "$value" == 'replace-me' ]; then
+  local value="${!name:-}"
+  if [ -z "$value" ] || [ "$value" == 'replace-me' ]; then
     echo "environment variable $name must be set"
     exit 1
   fi
@@ -23,6 +23,9 @@ check_param IAAS
 check_param HYPERVISOR
 check_param OS_NAME
 check_param OS_VERSION
+check_param STEMCELL_INDEX_PATH
+check_param STEMCELL_BUCKET
+check_param S3_API_ENDPOINT
 
 OS_IMAGE="$(readlink -f "${REPO_PARENT}/os-image-tarball"/*.tgz)"
 
@@ -94,7 +97,7 @@ SUDO
 #
 
 stemcell_name="bosh-stemcell-${CANDIDATE_BUILD_NUMBER}-${IAAS}-${HYPERVISOR}-${OS_NAME}-${OS_VERSION}${AGENT_SUFFIX}"
-meta4_path="${REPO_PARENT}/stemcells-index-output/dev/${OS_NAME}-${OS_VERSION}/${CANDIDATE_BUILD_NUMBER}/${IAAS}-${HYPERVISOR}${AGENT_SUFFIX}.meta4"
+meta4_path="${REPO_PARENT}/stemcells-index-output/${STEMCELL_INDEX_PATH}/${CANDIDATE_BUILD_NUMBER}/${IAAS}-${HYPERVISOR}${AGENT_SUFFIX}.meta4"
 
 echo "${CANDIDATE_BUILD_NUMBER}" > "${REPO_PARENT}/candidate-build-number/number"
 mkdir -p "$( dirname "$meta4_path" )"

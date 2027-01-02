@@ -12,6 +12,7 @@ fi
 
 : "${BUCKET_NAME:?}"
 : "${STEMCELL_BUCKET_PATH:?}" # used to check if current stemcell already exists
+: "${S3_API_ENDPOINT:?}"
 
 stemcell_url() {
   local name

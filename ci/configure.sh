@@ -13,6 +13,8 @@ pipelines_dir="${REPO_ROOT}/ci"
 pipeline_name="${STEMCELL_LINE}"
 pipeline_template="pipeline-template.yml"
 pipeline_vars="pipeline-vars.yml"
+pipeline_storage="pipeline-storage.yml"
+pipeline_storage_lib="storage.star"
 
 concourse_target="${CONCOURSE_TARGET:-stemcell}"
 fly="${FLY_CLI:-fly}"
@@ -23,7 +25,7 @@ until "${fly}" -t "${concourse_target}" status; do
 done
 
 echo "Rendering..."
-rendered_template="$(ytt -f "${pipelines_dir}/${pipeline_template}" -f "${pipelines_dir}/${pipeline_vars}")"
+rendered_template="$(ytt -f "${pipelines_dir}/${pipeline_template}" -f "${pipelines_dir}/${pipeline_vars}" -f "${pipelines_dir}/${pipeline_storage}" -f "${pipelines_dir}/${pipeline_storage_lib}")"
 echo ""
 
 echo "Validating..."

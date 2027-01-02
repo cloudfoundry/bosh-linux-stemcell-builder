@@ -11,7 +11,7 @@ outputs:
 run:
   path: bosh-stemcells-ci/ci/tasks/light-aws/build.sh
 params:
-  bosh_io_bucket_name:        "bosh-aws-light-stemcells"
+  bosh_io_bucket_name:        ""
   ami_description:            ""
   ami_virtualization_type:    ""
   ami_visibility:             ""
@@ -25,4 +25,4 @@ params:
   ami_kms_key_id:             ""
   ami_encrypted:              false
   efi:                        false
-  S3_API_ENDPOINT:            s3.amazonaws.com
+  S3_API_ENDPOINT:            ""
